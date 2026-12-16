@@ -2,12 +2,6 @@
 
 ## [第二次开花 · Bloom, Again](bloom-again/)
 
-雨停了。我走到窗边，想把那半杯水倒掉。
-
-旧墙上还剩一小片夕阳。第二朵花，我先看见的是它的影子。
-
-我又往杯里添了点水。
-
 [![第二次开花](bloom-again/Preview.jpg)](bloom-again/Bloom%20Again.png)
 
 [写实全幅](bloom-again/Bloom%20Again.png) · [水彩版](bloom-again/README.md#水彩版) · [Blender 工程](bloom-again/Bloom%20Again.blend) · [制作与渲染](bloom-again/README.md)
