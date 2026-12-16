@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二次开花　·　Bloom, Again</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#e2dccb;--ink:#121918;--line:#39413e;--hot:#ffc387}
+body{background:var(--ink);margin:0;color:var(--paper);font:14px/1.85 system-ui,"PingFang SC",sans-serif}
+main{display:grid;align-items:center;justify-content:center;min-height:100dvh;grid-template-columns:min(71dvh,58vw) min(25vw,328px);gap:6vw;padding:5.5dvh 0}
+figure{--x:0%;overflow:hidden;--zoom:1;--focus:50% 50%;position:relative;aspect-ratio:4/5;margin:0;box-shadow:0 20px 54px #060e0c66;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;background:#172221}
+figure img{position:absolute;width:100%;height:100%;display:block;inset:0;pointer-events:none;transform:scale(var(--zoom));transform-origin:var(--focus)}
+#clay{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#cut{position:absolute;top:0;bottom:0;left:var(--x);background:#fff5e3;width:1px;box-shadow:0 0 3px #12191855;pointer-events:none}
+#cut::after{content:"‹  ›";position:absolute;top:54%;left:0;transform:translate(-50%,-50%);height:34px;width:34px;text-align:center;display:grid;place-content:center;border:1px solid #fff8deba;background:#18201fc7;border-radius:50%;font:19px/1 system-ui;color:#fff8de;white-space:pre}
+header,.meta{font:11px/1.7 ui-monospace,monospace;letter-spacing:.16em;color:#aeb4a9}
+header{color:var(--hot);letter-spacing:.24em}
+h1{font:400 clamp(30px,3.2vw,49px)/1.25 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.11em;margin:15px 0 0}
+p{color:#bfc4b9;font-size:14px;margin:20px 0 0;text-wrap:pretty}
+section{border-top:1px solid var(--line);margin:24px 0 0;padding:17px 0 0}
+.mode{display:flex;gap:12px;justify-content:space-between;font-size:13px;margin:0 0 7px}
+.mode button{color:#bec5bb;border-bottom:1px solid transparent}
+.mode button[aria-pressed=true]{border-color:#ffc387}
+.caption{min-height:46px;margin-top:5px}
+#presets{margin-top:14px}
+#presets button{font-size:12px}
+#presets button:not([aria-pressed=true]){color:#a3afa6}
+#zoom button{font-size:13px}
+footer{flex-wrap:wrap}
+@media (max-height:670px) and (min-width:850px){p{display:none} section{margin-top:15px}}
+nav{display:flex;align-items:center;justify-content:space-between}
+button,a{font:inherit;display:inline-block;color:var(--paper);text-decoration:none;border:0;background:none;padding:0;cursor:pointer}
+button[aria-pressed=true],a:hover,button:hover{color:var(--hot)}
+input{width:100%;accent-color:var(--hot);cursor:ew-resize;margin:8px 0 0}
+small{display:block;font-size:12px;color:#9fa99f;margin:8px 0 0}
+.meta{font-size:11px;letter-spacing:.08em}
+footer{display:flex;gap:24px;margin:8px 0 0}
+footer a{font-size:13px;border-bottom:1px solid #95836c}
+@media (max-width:800px) or (max-aspect-ratio:1/1){
+ main{display:flex;flex-direction:column;gap:18px;padding:20px 0 32px}
+ figure,aside{width:min(91vw,65dvh)}
+ h1{font-size:30px;margin:7px 0 0}
+ p{margin:8px 0 0} section{margin-top:18px;padding:14px 0}
+}
+</style>
+<main>
+<figure id="art" aria-label="同一机位的渲染对比。可以拖动分界线。">
+<img id="final" alt="雨后的硫华菊与它在墙上的透光影" src="Bloom%20Again.png" draggable="false" fetchpriority="high">
+<div id="clay"><img id="second" alt="上一版渲染" src="studies/afterglow/Bloom%20Again.png" draggable="false"></div>
+<div id="cut" aria-hidden="true"></div>
+</figure>
+<aside>
+<header>BLOOM, AGAIN</header>
+<h1>第二次开花</h1>
+<p>雨停了。它的头还低着，<br>光替它又开了一次。</p>
+<section>
+<nav id="zoom" aria-label="查看局部">
+<button data-zoom="0">整幅</button><button data-zoom="1">雨窗</button><button data-zoom="5">花瓣</button>
+<button data-zoom="2">杯壁</button><button data-zoom="3">花影</button><button data-zoom="4">窗台</button>
+</nav>
+</section>
+<section>
+<nav class="mode" aria-label="选择左侧对照图">
+<button data-mode="0">版本对照</button><button data-mode="1">室内倒影</button><button data-mode="2">白模</button>
+</nav>
+<small id="note" class="caption" aria-live="polite"></small>
+<nav id="presets" aria-label="分界线位置">
+<button id="left" data-cut="100">上一版</button>
+<button data-cut="50">对半看</button>
+<button data-cut="0">新版</button>
+</nav>
+<input id="slide" type="range" min="0" max="100" value="0" aria-label="对照图显示比例">
+</section>
+<section>
+<div class="meta">BLENDER　/　CYCLES<br>66.1 MM　 ·　 3200 × 4000</div>
+<footer>
+<a href="Bloom%20Again.png">查看原图 ↗</a>
+<a href="studio/tests/clay-final.png">查看白模 ↗</a>
+</footer>
+</section>
+</aside>
+</main>
+<script>
+const frame=document.querySelector('figure'), line=document.getElementById('cut'), input=document.querySelector('input'), buttons=document.querySelectorAll('[data-cut]');
+const second=document.querySelector('#second'), left=document.querySelector('#left');
+const modes=[...document.querySelectorAll('[data-mode]')], zoom=[...document.querySelectorAll('[data-zoom]')];
+const samples=[
+ ['上一版','studies/afterglow/Bloom%20Again.png','拖动图片或滑块，左侧看上一版，右侧看新版。选「窗台」可放大杯脚和落瓣。'],
+ ['移去陈设','studio/tests/court-only.png','左侧移去了台灯、书和边柜，右侧保留它们。拖动分界线，看看花茎倒影后的暖光。'],
+ ['白模','studio/tests/clay-final.png','左侧是同机位的白模，侧光照出了灰泥、花瓣和木板的起伏。右侧是新版。']
+];
+const focus=[[1,'50% 50%'],[3.5,'0% 6%'],[2.05,'39% 82%'],[2.28,'100% 28%'],[2.58,'9% 100%'],[3.16,'7% 16%']];
+let mode=0;
+function show(x){
+ const n=Math.max(0,Math.min(100,Math.round(x)));
+ frame.style.setProperty('--x',n+'%');
+ line.hidden=n===0||n===100;
+ input.value=n;
+ input.setAttribute('aria-valuetext',samples[mode][0]+' '+n+'%');
+ for (const btn of buttons) btn.setAttribute('aria-pressed',btn.dataset.cut==n);
+}
+function magnify(i){
+ frame.style.setProperty('--zoom',focus[i][0]);
+ frame.style.setProperty('--focus',focus[i][1]);
+ zoom.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.zoom)===i));
+}
+function choose(i,amount=i===1?25:50){
+ mode=i;
+ const [label,path,note]=samples[i];
+ left.textContent=label;
+ second.src=path;
+ second.alt=label;
+ document.getElementById('note').textContent=note;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ magnify(i===1?1:0);
+ show(amount);
+}
+zoom.forEach(b=>b.addEventListener('click',()=>magnify(Number(b.dataset.zoom))));
+modes.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+function position(event){
+ const box=frame.getBoundingClientRect();
+ show((event.clientX-box.left)/box.width*100);
+}
+frame.addEventListener('pointerdown',event=>{frame.setPointerCapture(event.pointerId);position(event)});
+frame.addEventListener('pointermove',event=>{if(frame.hasPointerCapture(event.pointerId))position(event)});
+input.addEventListener('input',()=>show(input.value));
+for(const btn of buttons)btn.addEventListener('click',()=>show(btn.dataset.cut));
+choose(0,0)
+</script></html>

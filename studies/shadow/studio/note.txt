@@ -1,0 +1,22 @@
+第二次开花    /    BLOOM, AGAIN
+
+雨停以后，夕阳把一枝花留在了两个地方。
+
+按 F12 渲染，数字键盘 0 切换相机视角。本工程按固定机位布景，使用公制单位。贴图已打包。
+相机焦距 58 mm，焦点距离 65.3 cm。03 至 05 组可以单独编辑杯子、花冠、茎叶。落花在 05b。
+照到花枝和杯子的太阳是 08 组的 Sunbreak。花影直接由三维花朵遮挡太阳形成。
+玻璃和水使用折射材质。阳光穿过杯壁后，落在墙和窗台的光照已由光线追踪预计算，
+以两张 EXR 存在工程里。如果移动杯子或改变太阳角度，请重新计算这两张贴图。详见 studio/README.md。
+
+Cycles   ·   4 × 5   ·   16-bit sRGB
+The flower casts its own shadow. The two additional irradiance fields for the glass
+were traced through its actual triangulated surfaces. They are packed in this file
+as return.exr and board.exr. They apply to this glass placement and sun angle.
+The distant view and reflections were composed for the portrait camera.
+
+Botanical reference
+https://www.missouriplants.com/Cosmos_sulphureus_page.html
+CC0 textures, Poly Haven
+https://polyhaven.com/a/blue_plaster_weathered
+https://polyhaven.com/a/peeling_painted_wall
+https://polyhaven.com/a/weathered_peeling_timber

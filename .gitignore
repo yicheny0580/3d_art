@@ -1,0 +1,14 @@
+# macOS and Blender backups
+.DS_Store
+*.blend[0-9]*
+*.blend@
+*.blend~
+
+# Local build and render artifacts
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+**/studio/trace
+**/studio/maps/rays.bin
+**/studio/maps/irradiance.bin

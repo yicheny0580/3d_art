@@ -1,0 +1,5 @@
+*.exr binary
+*.png binary -delta
+*.jpg binary -delta
+*.jpeg binary -delta
+*.blend filter=lfs diff=lfs merge=lfs -text -delta
