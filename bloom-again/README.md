@@ -4,7 +4,7 @@
 
 雨把一朵花压低了。我把它留在水里，又等来一朵。
 
-工程只有一个场景和一台相机 `After rain`。两张成片共用 74.76 mm 主机位、72.35 cm 对焦距离与 3584 × 4096 画幅，均为 16 位 sRGB PNG。工程内嵌了 13 张贴图。用 Blender 5.3.1 打开，数字键盘 0 切到主机位，F12 渲染写实版。
+请先按[下载说明](../README.md#下载工程)用 Git LFS 拉取 Blender 文件。工程只有一个场景和一台相机 `After rain`。两张成片共用 74.76 mm 主机位、72.35 cm 对焦距离与 3584 × 4096 画幅，均为 16 位 sRGB PNG。工程内嵌了 13 张贴图。用 Blender 5.3.1 打开，数字键盘 0 切到主机位，F12 渲染写实版。
 
 ## 两种渲染
 
@@ -62,7 +62,7 @@ studio/rebuild "$TMPDIR/Bloom Again - Rebuilt.blend"
 ```zsh
 studio/blender --disable-autoexec -P "$PWD/studio/carve.py"
 seed=$(mktemp -d)
-git show "bloom-again/v1.0.0:bloom-again/Bloom Again.blend" > "$seed/Seed.blend"
+git show "bloom-again/v1.0.0:bloom-again/Bloom Again.blend" | git lfs smudge > "$seed/Seed.blend"
 studio/blender --disable-autoexec -P "$PWD/studio/scene/carve.py" -- "$seed/Seed.blend"
 ```
 
