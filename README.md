@@ -4,11 +4,19 @@
 
 ## [第二次开花 · Bloom, Again](bloom-again/)
 
-雨停了。它的头还低着，光替它又开了一次。
+雨把一朵花压低了。我把它留在水里，又等来一朵。
 
-[![《第二次开花》](bloom-again/camera/Preview.jpg)](bloom-again/camera/Bloom%20Again.png)
+[![《第二次开花 · 同枝》](bloom-again/afterlight/Preview.jpg)](bloom-again/afterlight/Bloom%20Again.png)
+
+### [同枝](bloom-again/afterlight/) · `bloom-again/v1.3.0`
+
+[Blender 工程](bloom-again/afterlight/Bloom%20Again.blend) · [16 位全幅](bloom-again/afterlight/Bloom%20Again.png) · [新花近景《初光》](bloom-again/afterlight/First%20Light.png) · [制作记录](bloom-again/afterlight/README.md)
+
+Blender 5.3.1 · Cycles · 3584 × 4096 与 2048 × 2048
 
 ### [第二次开花 · 全幅与 iPhone 近景](bloom-again/camera/) · `bloom-again/v1.2.1`
+
+雨停了。它的头还低着，光替它又开了一次。
 
 [Blender 双机位工程](bloom-again/camera/Bloom%20Again.blend) · [16 位全幅](bloom-again/camera/Bloom%20Again.png) · [《最后一滴》iPhone 壁纸](bloom-again/camera/iPhone.jpg) · [壁纸 16 位原图](bloom-again/camera/iPhone.png) · [机位与渲染说明](bloom-again/camera/README.md)
 
