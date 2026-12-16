@@ -1,0 +1,62 @@
+{
+  "Ray    00": {
+    "strokes": 15,
+    "vertices": 4766,
+    "peak_mm": 2.8192
+  },
+  "Ray    01": {
+    "strokes": 15,
+    "vertices": 4403,
+    "peak_mm": 3.6383
+  },
+  "Ray    02": {
+    "strokes": 15,
+    "vertices": 4439,
+    "peak_mm": 3.7554
+  },
+  "Ray    03": {
+    "strokes": 16,
+    "vertices": 4659,
+    "peak_mm": 3.2501
+  },
+  "Ray    04": {
+    "strokes": 15,
+    "vertices": 4716,
+    "peak_mm": 4.0471
+  },
+  "Ray    05": {
+    "strokes": 15,
+    "vertices": 5012,
+    "peak_mm": 3.1215
+  },
+  "Ray    06": {
+    "strokes": 15,
+    "vertices": 4386,
+    "peak_mm": 3.113
+  },
+  "Ray    07": {
+    "strokes": 15,
+    "vertices": 4226,
+    "peak_mm": 3.7558
+  },
+  "Fallen   12": {
+    "strokes": 15,
+    "vertices": 4959,
+    "peak_mm": 2.6305
+  },
+  "Fallen   13": {
+    "strokes": 14,
+    "vertices": 5526,
+    "peak_mm": 2.9932
+  },
+  "Leaflet   •   opposite blade 1": {
+    "strokes": 28,
+    "vertices": 8791,
+    "peak_mm": 3.3552
+  },
+  "Leaflet   •   opposite blade 2": {
+    "strokes": 22,
+    "vertices": 6967,
+    "peak_mm": 2.4957
+  }
+}

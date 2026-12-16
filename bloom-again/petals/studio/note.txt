@@ -1,0 +1,48 @@
+第二次开花    /    BLOOM, AGAIN
+
+雨停了。它的头还低着，光替它又开了一次。
+
+v1.2.0    窗缝里的余雨
+
+在后台调用 Blender 雕刻模式，八片舌状花、两片落瓣及两片叶子共 200 笔。
+每个网格的自定义属性中有实际的笔数与转移权重。形变已写进网格，可直接继续雕刻。
+花心的 29 朵小花以曲面和管状结构逐层建模。花粉、残水和叶脉按表面位置重新布置。
+文本 01 记录雕刻过程。文本 02 保存笔刷脚本供查阅，需用外部 studio 目录的文件运行。
+04 组里的 Ray 和 05b 的 Fallen 都有正面、背面、封闭的薄边。
+网格属性 Thickness (mm) 记录每一对顶点的距离。八片花平均约 0.148 毫米。
+参考菊科菊苣的 146 微米数据估算厚度，沿中脉和瓣缘的变化由模型设定。
+文本 03 保存硫华菊反射光谱的色度计算结果。反射数据不能确定透射率。
+组织内部使用 Cycles Random Walk，散射距离和权重经试渲估计。
+
+在 Blender 中按 F12 重新渲染。数字键盘 0 切换相机视角。贴图已打包。
+相机焦距 66.1 mm，焦点距离 64.6 cm。光圈 f/14.21。按这台相机的视野布景。
+02 至 02b 包含灰泥、木板和窗框。03 至 05 可以单独编辑杯子、花冠、茎叶。落花在 05b。
+06 组的 Open outward 控制整扇窗的合页。局部 Z 轴 0° 关闭，−36° 开到限位。
+成片角度 −22.5°。06a 内固定框的滑轨、铜撑和滑块会按各自约束联动。
+06b 包含杯脚和木板接缝处的薄水，以及花上的残水。
+木板上的湿痕和残缺的杯印做在 02a 的木材着色器里。
+07 是对楼、屋顶、烟囱和雨后的树枝。07b 是玻璃里映出的室内边柜、书和台灯。
+窗外与镜后景物按主机位布置，用简化的几何体和带亮度的材质表现远处层次。
+杯壁的 handling.exr 记录水垢、握痕与细擦痕，跟随杯子移动。
+
+08 组的 Sunbreak 从窗外照进来。花的形状出自花枝在阳光里的投影。
+花瓣直接遮住太阳，材质对相机和阴影使用同一个散射模型。窗外有模拟树隙的遮光片。
+窗玻璃对直射光作两面近似衰减，雨迹与室内倒影按主机位布置。
+普通弧面竖棱杯用玻璃和水的折射材质。杯影中的光线由杯壁和水面网格追踪预计算，
+用两张 EXR 保存，调整过亮部强度。改动杯子、窗扇或太阳后要重算。详见 studio/README.md。
+
+Cycles   ·   4 × 5   ·   3200 × 4000   ·   16-bit sRGB
+Closed ligules cast their own shadow. The thickness and scattering parameters are estimates.
+The two glass irradiance maps, return.exr and board.exr, were traced through the
+triangulated glass and the meniscus for this particular placement and sun angle.
+
+Petal reflectance and proxy thickness
+https://doi.org/10.6084/m9.figshare.21081025.v2
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4874715/
+Botanical reference
+https://www.missouriplants.com/Cosmos_sulphureus_page.html
+CC0 texture scans from Poly Haven
+https://polyhaven.com/a/blue_plaster_weathered
+https://polyhaven.com/a/peeling_painted_wall
+https://polyhaven.com/a/worn_planks
+https://polyhaven.com/a/blue_painted_planks

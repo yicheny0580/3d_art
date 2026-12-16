@@ -6,7 +6,13 @@
 
 雨停了。它的头还低着，光替它又开了一次。
 
-[![《第二次开花》雕刻版](bloom-again/sculpt/Preview.jpg)](bloom-again/sculpt/Bloom%20Again.png)
+[![《第二次开花》](bloom-again/petals/Preview.jpg)](bloom-again/petals/Bloom%20Again.png)
+
+### [窗缝里的余雨](bloom-again/petals/) · `bloom-again/v1.2.0`
+
+[Blender 工程](bloom-again/petals/Bloom%20Again.blend) · [16 位全幅](bloom-again/petals/Bloom%20Again.png) · [《最后一滴》](bloom-again/petals/Last%20Drop.png) · [单瓣侧光](bloom-again/petals/studio/tests/Petal.png) · [窗下沿特写](bloom-again/petals/Casement.png) · [开窗原理交互图](bloom-again/petals/Casement.html) · [制作记录](bloom-again/petals/studio/README.md)
+
+Blender 5.3.1 · Cycles · 3200 × 4000、2304 × 2304 与 2400 × 1680
 
 ### [雕刻版](bloom-again/sculpt/) · `bloom-again/v1.1.0`
 
@@ -18,4 +24,4 @@ Blender 5.3.1 · Cycles · 3200 × 4000 与 2304 × 2304
 
 [Blender 工程](bloom-again/Bloom%20Again.blend) · [16 位原图](bloom-again/Bloom%20Again.png) · [交互对照](bloom-again/Compare.html) · [制作与渲染说明](bloom-again/studio/README.md) · [过程稿](bloom-again/studies/)
 
-两版工程均已内嵌贴图，可直接打开渲染。若在新检出的目录里重算杯子的折光，请按制作说明从 `photons.cpp` 编译本地工具 `trace`。
+各版工程均已内嵌贴图，可直接打开渲染。若在新检出的目录里重算杯子的折光，请按制作说明从 `photons.cpp` 编译本地工具 `trace`。
