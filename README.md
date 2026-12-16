@@ -6,7 +6,13 @@
 
 雨停了。它的头还低着，光替它又开了一次。
 
-[![《第二次开花》](bloom-again/petals/Preview.jpg)](bloom-again/petals/Bloom%20Again.png)
+[![《第二次开花》](bloom-again/camera/Preview.jpg)](bloom-again/camera/Bloom%20Again.png)
+
+### [第二次开花 · 全幅与 iPhone 近景](bloom-again/camera/) · `bloom-again/v1.2.1`
+
+[Blender 双机位工程](bloom-again/camera/Bloom%20Again.blend) · [16 位全幅](bloom-again/camera/Bloom%20Again.png) · [《最后一滴》iPhone 壁纸](bloom-again/camera/iPhone.jpg) · [壁纸 16 位原图](bloom-again/camera/iPhone.png) · [机位与渲染说明](bloom-again/camera/README.md)
+
+Blender 5.3.1 · Cycles · 3200 × 4000 与 1980 × 4302
 
 ### [窗缝里的余雨](bloom-again/petals/) · `bloom-again/v1.2.0`
 
