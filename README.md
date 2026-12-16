@@ -6,7 +6,13 @@
 
 雨把一朵花压低了。我把它留在水里，又等来一朵。
 
-[![《第二次开花 · 同枝》](bloom-again/afterlight/Preview.jpg)](bloom-again/afterlight/Bloom%20Again.png)
+[![《第二次开花 · 同枝》](bloom-again/unfurl/Preview.jpg)](bloom-again/unfurl/Bloom%20Again.png)
+
+### [同枝 · 花背](bloom-again/unfurl/) · `bloom-again/v1.3.1`
+
+[Blender 三机位工程](bloom-again/unfurl/Bloom%20Again.blend) · [16 位全幅](bloom-again/unfurl/Bloom%20Again.png) · [《初光》](bloom-again/unfurl/First%20Light.png) · [《花背》](bloom-again/unfurl/Involucre.png) · [雕刻、材质与复现](bloom-again/unfurl/README.md)
+
+Blender 5.3.1 · Cycles · 3584 × 4096、2048 × 2048 与 1920 × 1600
 
 ### [同枝](bloom-again/afterlight/) · `bloom-again/v1.3.0`
 
