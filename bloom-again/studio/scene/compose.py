@@ -1,13 +1,10 @@
 """Set the branch, plaster, lighting and only camera in the composed scene."""
 
 from math import cos, radians, sin
-from pathlib import Path
-import math
 import bpy
 import numpy as np
 from mathutils import Vector as V
 
-BASE = Path(__file__).resolve().parent
 D, C = bpy.data, bpy.context
 scene = C.scene
 objects = D.objects
@@ -33,7 +30,6 @@ def bend():
             xyz += weight[:, None] * np.array(shift)
             ob.data.vertices.foreach_set('co', data)
             ob.data.update()
-    D.objects['Sunbreak'].data.angle = math.radians(1.5)
     C.view_layer.update()
 
 
@@ -139,18 +135,17 @@ def plaster():
     # Move the flaking layer sideways by 18 mm, without moving the plaster
     # underneath or the world-space caustic. Apply the same shift and reduced
     # relief to the thin finish and the scratch coat behind its chipped edges.
-    library = {}
-    source = (BASE / 'surfaces.py').read_text()
-    exec(source[source.index('def readheight') : source.index('def lip')], library)
+    readheight = studio['readheight']
     image = D.images['peeling_painted_wall_disp.jpg']
     w, h = image.size
     flat = np.empty(w * h * 4, 'f')
     image.pixels.foreach_get(flat)
     values = flat.reshape(h, w, 4)[:, :, 0].copy()
-    amount, offset = 0.447, 0.659
+    original = studio['option']('MAP', 0.659)
+    amount, offset = 0.447, studio['peel_offset']
 
     def depth(x, z, origin):
-        d = library['readheight'](values, 1.05 * x + origin, 1.05 * z + 0.456)
+        d = readheight(values, 1.05 * x + origin, 1.05 * z + 0.456)
         return np.clip(2.13 * (d - 0.526), -0.132, 0.089) * 0.01
 
     for name in ('Limewash  •  cupped edges', 'Render scratch coat'):
@@ -158,14 +153,10 @@ def plaster():
         points = np.empty(len(ob.data.vertices) * 3, 'f')
         ob.data.vertices.foreach_get('co', points)
         x, _, z = (points.reshape(-1, 3) + np.array(ob.matrix_world.translation)).T
-        points[1::3] += depth(x, z, 0.64) - amount * depth(x, z, offset)
+        points[1::3] += depth(x, z, original) - amount * depth(x, z, offset)
         ob.data.vertices.foreach_set('co', points)
         ob.data.update()
-    nodes = objects['Limewash  •  cupped edges'].active_material.node_tree.nodes
-    nodes['Math.019'].inputs[1].default_value = offset
-    nodes['Bump.003'].inputs['Strength'].default_value *= amount + 0.12
-    nodes['Math.025'].inputs[1].default_value *= 0.72
-    nodes['Mix (Legacy).005'].inputs[0].default_value = 0.68
+    studio['peel_bump'].node.inputs['Strength'].default_value *= amount + 0.12
     bpy.context.view_layer.update()
 
 
@@ -183,9 +174,12 @@ def chalk(arrange):
     veil.label = 'Powdered lime'
     veil.inputs[0].default_value = 0.102
     veil.inputs[2].default_value = (0.126, 0.156, 0.123, 1.0)
-    wall.links.new(surface.links[0].from_socket, veil.inputs[1])
-    wall.links.new(veil.outputs[0], surface)
-    wall.links.new(veil.outputs[0], wall.nodes['Mix (Legacy).009'].inputs[2])
+    # Both the reflected light and the glass caustic use the same pigment.
+    pigment = surface.links[0].from_socket
+    receivers = [link.to_socket for link in pigment.links]
+    wall.links.new(pigment, veil.inputs[1])
+    for receiver in receivers:
+        wall.links.new(veil.outputs[0], receiver)
     arrange(wall)
 
 
@@ -218,19 +212,6 @@ def photography():
     scene.view_settings.view_transform = 'AgX'
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = -0.168
-    nodes = scene.compositor_effects[0].node_group.nodes
-    nodes['Math.001'].inputs[0].default_value = -0.256
-    nodes['Filter'].inputs[1].default_value = 0.0
-    nodes['Filter'].label = 'Acutance   •   off'
-    nodes['Hue/Saturation/Value'].inputs['Saturation'].default_value = 1.004
-    nodes['Glare'].inputs['Strength'].default_value = 0.216
-    fog = nodes['Glare.001']
-    fog.inputs['Strength'].default_value = 0.109
-    fog.inputs['Threshold'].default_value = 1.56
-    fog.inputs['Smoothness'].default_value = 0.62
-    nodes['Lens Distortion'].inputs['Dispersion'].default_value = 0.002
-    nodes['Math.003'].inputs[0].default_value = 0.134
-    nodes['Math.004'].inputs[0].default_value = 0.933
 
 
 bend()

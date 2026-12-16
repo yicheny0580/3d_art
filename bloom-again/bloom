@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Render, check or rebuild Bloom, Again. Generated files go in build/ by default."""
+
+import argparse
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STUDIO = ROOT / 'studio'
+MASTER = ROOT / 'Bloom Again.blend'
+BUILD = ROOT / 'build'
+
+
+def require_scene(path):
+    if not path.is_file() or path.suffix.lower() != '.blend':
+        raise ValueError(f'Expected a Blender file at {path}')
+    with path.open('rb') as stream:
+        if stream.read(8) == b'version ':
+            raise ValueError(f'{path} is a Git LFS pointer. Run git lfs pull first.')
+    return path.resolve()
+
+
+def blender(script, scene=None, *args):
+    cmd = [STUDIO / 'blender', '--disable-autoexec']
+    if scene:
+        cmd.append(require_scene(scene))
+    subprocess.run([*cmd, '-P', STUDIO / script, '--', *args], check=True)
+
+
+def render(args):
+    style = 'Watercolor' if args.watercolor else 'Photo'
+    quality = 'Proof' if args.proof else 'Render'
+    dest = (args.output or BUILD / f'{style} - {quality}.png').absolute()
+    if dest.suffix.lower() != '.png':
+        raise ValueError('Choose a .png output file.')
+    if dest.is_symlink() or (dest.exists() and not dest.is_file()):
+        raise ValueError('Choose a regular .png output path.')
+    masters = (MASTER, args.scene, ROOT / 'Bloom Again.png', ROOT / 'Bloom Again - Watercolor.png')
+    if dest.exists() and any(image.exists() and dest.samefile(image) for image in masters):
+        raise ValueError('Choose a different output. Source scenes and prints are protected.')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    flags = []
+    if args.watercolor:
+        flags.append('--watercolor')
+    if args.proof:
+        flags.append('--proof')
+    blender('render.py', args.scene, *flags, '--output', dest)
+
+
+def rebuild(output, draft):
+    # A study may deliberately differ from the edition checked by verify.py.
+    dest = (output or BUILD / ('Draft.blend' if draft else 'Rebuilt.blend')).absolute()
+    if dest.suffix.lower() != '.blend' or (output and (dest.exists() or dest.is_symlink())):
+        raise ValueError('Choose a new .blend file. Existing custom paths are never replaced.')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as scratch:
+        copy = Path(scratch) / dest.name
+        blender('scene/build.py', MASTER, copy)
+        if not draft:
+            blender('verify.py', copy)
+        copy.replace(dest)
+    print('Saved unverified draft' if draft else 'Checked and saved', dest)
+
+
+def replay(part, output):
+    # Both original scripts write next to themselves and are also embedded,
+    # verbatim, in the master. Run copies, never overwrite production offsets.
+    dest = (output or BUILD / 'strokes' / part).absolute()
+    if dest.exists() or dest.is_symlink():
+        raise ValueError(f'{dest} already exists. Choose a new folder with --output.')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as scratch:
+        stage = Path(scratch)
+        (stage / 'scene').mkdir()
+        shutil.copyfile(STUDIO / 'scene/carve.py', stage / 'scene/carve.py')
+        if part == 'young':
+            for name in ('carve.py', 'profiles.py'):
+                shutil.copyfile(STUDIO / name, stage / name)
+            blender(stage / 'carve.py')
+            records = stage
+        else:
+            seed = stage / 'Seed.blend'
+            # Let Git apply the repository's LFS filter to this one historical file.
+            with seed.open('wb') as stream:
+                subprocess.run(
+                    [
+                        'git',
+                        'cat-file',
+                        '--filters',
+                        'bloom-again/v1.0.0:bloom-again/Bloom Again.blend',
+                    ],
+                    cwd=ROOT.parent,
+                    stdout=stream,
+                    check=True,
+                )
+            blender(stage / 'scene/carve.py', None, require_scene(seed))
+            records = stage / 'scene'
+        data = stage / 'records'
+        data.mkdir()
+        stem = 'passes' if part == 'young' else 'brushes'
+        for name in (
+            stem + '.json',
+            'paths.json.gz',
+            'offsets.npz' if part == 'young' else 'brushes.npz',
+        ):
+            (records / name).rename(data / name)
+        data.rename(dest)
+    print('Saved separate sculpt records in', dest)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    commands = cli.add_subparsers(dest='command', required=True)
+    check = commands.add_parser('check', help='verify the original or rebuilt scene')
+    check.add_argument('scene', type=Path, nargs='?', default=MASTER)
+    build = commands.add_parser('rebuild', help='rebuild and verify a copy in build/')
+    build.add_argument('output', type=Path, nargs='?', help='optional new .blend path')
+    build.add_argument(
+        '--draft', action='store_true', help='skip edition checks and default to build/Draft.blend'
+    )
+    image = commands.add_parser('render', help='render the main camera to build/')
+    image.add_argument('--scene', type=Path, default=MASTER)
+    image.add_argument('--watercolor', action='store_true')
+    image.add_argument('--proof', action='store_true')
+    image.add_argument('--output', type=Path)
+    light = commands.add_parser('light', help='refresh caustics on a copy of an edited scene')
+    light.add_argument('scene', type=Path)
+    brush = commands.add_parser('replay', help='repeat a sculpt pass in an isolated folder')
+    brush.add_argument('part', choices=('young', 'original'))
+    brush.add_argument('--output', type=Path, help='new folder for the three recording files')
+    args = cli.parse_args()
+    try:
+        if args.command == 'check':
+            blender('verify.py', args.scene)
+        elif args.command == 'rebuild':
+            rebuild(args.output, args.draft)
+        elif args.command == 'render':
+            render(args)
+        elif args.command == 'light':
+            blender('retrace.py', args.scene)
+        elif args.command == 'replay':
+            replay(args.part, args.output)
+    except (OSError, ValueError) as error:
+        cli.error(str(error))
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(
+            f'{args.command} failed (exit {error.returncode}). See the log above.'
+        ) from None
+
+
+if __name__ == '__main__':
+    main()

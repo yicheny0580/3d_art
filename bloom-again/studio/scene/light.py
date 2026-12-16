@@ -1,5 +1,5 @@
 collection('08   |   Sun shower   •   light')
-world=S.world=D.worlds.new('Storm sky');world.use_nodes=True;nodes=world.node_tree.nodes
+world=S.world=D.worlds.new('Storm sky');nodes=world.node_tree.nodes
 bg=nodes.get('Background');bg.inputs[0].default_value=(.147,.218,.28,1);bg.inputs[1].default_value=.31
 sun=illum('SUN','Sunbreak',(-100,option('DIR',-122.),option('ALT',34.)),(0,0,0),option('SUN',14.),(1.,.397,.133),option('SIZE',.71))
 illum('AREA','Rain clouds',(-44,-16,39),(0,0,8),option('SKY',3.06),(.53,.735,1),75,75)

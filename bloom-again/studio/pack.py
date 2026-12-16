@@ -6,7 +6,6 @@ S['Edition'] = 'bloom-again/v1.3.2'
 S['Young head strokes'] = new_strokes
 S['Native strokes'] = 200 + new_strokes
 S['Mesh faces'] = sum(len(o.data.polygons) for o in S.objects if o.type == 'MESH')
-S.render.filepath = '//Bloom Again - Render.png'
 for image in D.images:
     if image.source == 'FILE':
         assert image.packed_file
@@ -18,9 +17,6 @@ D.texts.new('05   ·   Involucre   /   carve.py').from_string((HERE / 'carve.py'
 note = D.texts['READ ME  ·  第二次开花']
 note.from_string((HERE / 'note.txt').read_text())
 note.cursor_set(0)
-S.cycles.samples = 320
-S.cycles.adaptive_threshold = 0.010
-S.cycles.adaptive_min_samples = 20
 bpy.context.view_layer.update()
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(

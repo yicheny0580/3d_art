@@ -92,6 +92,8 @@ assert (
     scene.render.image_settings.color_depth == '16'
     and scene.render.image_settings.file_format == 'PNG'
 )
+assert scene.cycles.samples == 320 and scene.cycles.adaptive_min_samples == 20
+assert abs(scene.cycles.adaptive_threshold - 0.010) < 1e-6
 assert scene.view_settings.view_transform == 'AgX'
 assert scene.view_settings.look == 'AgX - Medium High Contrast'
 assert abs(objects['Sunbreak'].data.angle - radians(1.5)) < 1e-6
@@ -205,3 +207,17 @@ print('The stem and receptacle share a continuous closed mesh.')
 intersection_test([objects['Leaflet   •   opposite blade ' + str(i)] for i in (1, 2)])
 assert objects['Fallen   13'].hide_render and not objects['Fallen   12'].hide_render
 runpy.run_path(str(HERE / 'motion.py'))
+
+# The alternative materials live outside the packed master. Exercise the real
+# entry point last and discard all changes when this background process exits.
+watercolor = runpy.run_path(str(HERE / 'watercolor.py'))
+watercolor['apply']()
+assert scene['Look'] == 'Watercolor' and scene.camera.data == lens
+assert lens.dof.aperture_fstop == 25 and scene.cycles.samples == 145
+assert abs(scene.cycles.adaptive_threshold - 0.012) < 1e-6
+mask = watercolor['RESERVES']
+assert any(a.name == mask and a.is_valid for a in scene.view_layers[0].aovs)
+layers = next(n for n in nodes if n.type == 'R_LAYERS')
+assert layers.scene == scene and layers.outputs[mask].is_linked
+assert any(n.type == 'GROUP_OUTPUT' and n.inputs[0].is_linked for n in nodes)
+print('Photo settings and watercolor masks verified.')

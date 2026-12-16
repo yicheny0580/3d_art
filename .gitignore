@@ -5,6 +5,7 @@
 *.blend~
 
 # Local build and render artifacts
+/bloom-again/build/
 __pycache__/
 *.py[cod]
 .venv/

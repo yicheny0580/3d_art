@@ -1,7 +1,7 @@
 # Cosmos sulphureus   |   one cut stem
 import json
-carved = np.load('brushes.npz')
-stroke_log = json.load(open('brushes.json'))
+carved = np.load(SCENE_DIR / 'brushes.npz')
+stroke_log = json.loads((SCENE_DIR / 'brushes.json').read_text())
 def capture(name,coords):
     pts=np.array(coords, dtype='f')
     return (pts+(option("PULL",.744) if not name.startswith("Leaflet") else option("LEAF",.811))*carved[name].reshape(pts.shape)).tolist()
@@ -51,7 +51,7 @@ def petalmat():
     # Shrestha et al., Cosmos sulphureus, black-backed D65 reflectance.
     # Map spectral shape to RGB. Normalise at the central orange blade, leaving
     # variation in pigment loading towards the base, veins and damaged margin.
-    hue=json.load(open('spectrum.json'))['relative_hue_clipped']
+    hue=json.loads((SCENE_DIR / 'spectrum.json').read_text())['relative_hue_clipped']
     q=cmul(q,(1.,hue[1]/.375,1.,1.))
     scale=option('REFLECT',.245)
     q=cmul(q,(scale,scale,scale,1.))

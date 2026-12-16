@@ -37,12 +37,12 @@ D.objects['Ray    03'].select_set(True)
 C.view_layer.objects.active=D.objects['Ray    03']
 S['Window opening (as lit)']='22.5 degrees outward'
 S['Petal gauge']='Model estimate, see READ ME and text 03'
-D.texts.new('03   ·   Cosmos   /   spectrum.json').write(open('spectrum.json',encoding='utf-8').read())
+D.texts.new('03   ·   Cosmos   /   spectrum.json').write((SCENE_DIR / 'spectrum.json').read_text())
 S['Title']='第二次开花  ·  Bloom, Again'
 S['Mesh faces']=count
 S['Native strokes']=sum(s['strokes'] for s in stroke_log.values())
-D.texts.new('01   ·   Sculpt   /   brush log.json').write(open('brushes.json',encoding='utf-8').read())
-D.texts.new('02   ·   Sculpt   /   paths and brushes.txt').write(open('carve.py',encoding='utf-8').read())
+D.texts.new('01   ·   Sculpt   /   brush log.json').write((SCENE_DIR / 'brushes.json').read_text())
+D.texts.new('02   ·   Sculpt   /   paths and brushes.txt').write((SCENE_DIR / 'carve.py').read_text())
 S['Print']='7 × 8 | 3584 × 4096 | 16-bit sRGB'
 S.render.filepath='//Bloom Again - Render.png'
 notes=D.texts.new('READ ME  ·  第二次开花')

@@ -22,20 +22,29 @@
 
 Cycles 在渲染时把花叶、杯与水、墙与木板的覆盖率分别写进 `Watercolor masks` 通道的红、绿、蓝分量。合成时，杯沿和花茎沿用原始轮廓，深色在轮廓内侧积聚。墙和木板上明度接近的色块可以彼此渗开。纸纹只影响颜料深浅，画面坐标保持固定。
 
-### 后台渲染
+## 后台渲染
 
-以下命令在本目录运行，使用 macOS 默认安装位置的 Blender。脚本仅在内存里切换材质和合成节点。两个默认输出名分别是 `Bloom Again - Render.png` 和 `Bloom Again - Watercolor Render.png`，不会覆盖这里的成片。
+在 `bloom-again/` 目录运行以下命令。入口 [bloom](bloom) 只用 Python 3 标准库，会查找 macOS 默认安装位置或 `PATH` 中的 Blender。其他安装位置可以用 `BLENDER` 指定可执行文件。
 
-```zsh
-studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" --
-studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" -- --watercolor
+```sh
+./bloom render
+./bloom render --watercolor
 ```
 
-快速试渲可在命令末尾加 `--proof --output "$TMPDIR/Proof.png"`。如需在 Blender 里检查水彩版的材质节点，可以运行下面的命令。要保存修改，请另存副本。
+加 `--proof` 快速试渲。输出默认写入 `build/`，试渲、全幅、写实和水彩各有独立文件名。再次运行会更新对应输出。可用 `--output` 指定其他 PNG 文件，或用 `--scene` 选择另存的场景。
 
-```zsh
-/Applications/Blender.app/Contents/MacOS/Blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/watercolor.py"
-```
+## 检查与重建
+
+打开主文件或直接渲染都可以跳过这两步。
+
+| 目的 | 命令 | 结果 |
+| --- | --- | --- |
+| 检查主文件与制作记录是否一致 | `./bloom check` | 只读检查，错误时返回非零退出码 |
+| 修改建模脚本后重新生成场景 | `./bloom rebuild` | 在新进程中检查副本，通过后更新 `build/Rebuilt.blend` |
+
+重建从主文件读取 13 张封装贴图，按脚本和已保存的雕刻位移组装场景。**手工改过的网格请另存**，这类修改不会自动写回脚本。要保留一次重建结果，可运行 `./bloom rebuild "Study.blend"`，自定义路径必须是新文件。
+
+[维护说明](studio/README.md)介绍移动杯子后如何更新折光、如何单独重放笔刷，以及哪些文件决定成片效果。
 
 ## 05c 组里有什么
 
@@ -59,31 +68,6 @@ studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/rende
 5. [verify.py](studio/verify.py) 核对笔触与位移记录、主机位、封装贴图和窗扇开合。另检查两朵花的十六片舌状花和十六片新总苞片的厚度、闭合性、自交与相互穿插，并确认每片新花组织的根部都接触花托。
 
 原花及叶片的建模、笔触和位移在 [studio/scene](studio/scene/)，新花共有 [259 笔](studio/passes.json)，对应[笔刷轨迹](studio/paths.json.gz)和[顶点位移](studio/offsets.npz)。模型已经写入全部形变，打开工程即可接着雕。工程内的文本 01 至 05 记录了雕刻和色度计算。
-
-## 检查与重建
-
-```zsh
-studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/verify.py"
-studio/rebuild "$TMPDIR/Bloom Again - Rebuilt.blend"
-```
-
-重建会读取主文件里打包的纹理、折光图和仓库里的雕刻记录，用脚本重做模型、窗扇联动、材质和光线。请指定一个尚不存在的文件。手工调整过的网格需要单独保存。正常重建无需旧工程，也无需重新运行笔刷。
-
-如需从头重放原生笔刷，以下命令会覆盖相应的笔触记录，建议在制作副本里运行。只有重放老花的 200 笔时才要从历史版本提取未雕刻底模。
-
-```zsh
-studio/blender --disable-autoexec -P "$PWD/studio/carve.py"
-seed=$(mktemp -d)
-git show "bloom-again/v1.0.0:bloom-again/Bloom Again.blend" | git lfs smudge > "$seed/Seed.blend"
-studio/blender --disable-autoexec -P "$PWD/studio/scene/carve.py" -- "$seed/Seed.blend"
-```
-
-移动杯子、窗扇或太阳后需要重算折光。将下面的文件名换成编辑后的工程，运行后会在旁边得到一份带 `- Light` 后缀的副本。原成片使用了 5400 万条局部光路。更改构图后，水彩版中沿杯壁布置的高光也可能需要调整。
-
-```zsh
-clang++ -std=c++17 -O3 -ffast-math studio/photons.cpp -o studio/trace
-studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/retrace.py"
-```
 
 ## 素材与历史
 

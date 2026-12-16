@@ -1,18 +1,33 @@
 """Bloom, Again  ·  黄昏六点  |  Original Cycles still life
 All geometry helpers take centimetres. The file itself is in metres.
-Run via studio/rebuild with a fresh output path.
+Run with ./bloom rebuild. Only packed maps are read from the main file.
 """
 
-import sys, os, bpy, math, random, time, mathutils
-import numpy as np
-from mathutils import Vector as V, Matrix, Euler
-from math import pi, sin, cos, sqrt, atan2, exp, tau, radians
-from random import uniform as U, random as R, choice
+import json
+import math
+import random
+import runpy
+import sys
+import tempfile
+import time
+from math import atan2, cos, exp, pi, radians, sin, sqrt, tau
 from pathlib import Path
-import tempfile, runpy
+from random import choice
+from random import random as R
+from random import uniform as U
+
+import bpy
+import mathutils
+import numpy as np
+from mathutils import Euler, Matrix
+from mathutils import Vector as V
 
 HERE = Path(__file__).resolve().parent.parent
-os.chdir(HERE / 'scene')
+SCENE_DIR = HERE / 'scene'
+preset = json.loads((SCENE_DIR / 'preset.json').read_text())
+settings = {key: value for group in preset.values() for key, value in group.items()}
+if len(settings) != sum(map(len, preset.values())):
+    raise ValueError('Duplicate key across groups in preset.json')
 destination = Path(sys.argv[sys.argv.index('--') + 1]).resolve()
 if (
     destination.exists()
@@ -25,17 +40,17 @@ assets = tempfile.TemporaryDirectory()
 maps = Path(assets.name)
 for image in bpy.data.images:
     if image.source == 'FILE':
-        assert image.packed_file and Path(image.name).name == image.name
+        assert image.packed_file and Path(image.name).name == image.name, image.name
         (maps / image.name).write_bytes(image.packed_file.data)
-H, samples = 4096, 320
 
 
 def option(k, default):
-    return type(default)(os.getenv(k, default))
+    return type(default)(settings.get(k, default))
 
 
 def run(f):
-    exec(compile(open(f + '.py').read(), f + '.py', 'exec'), globals())
+    path = SCENE_DIR / (f + '.py')
+    exec(compile(path.read_text(), str(path), 'exec'), globals())
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -47,19 +62,8 @@ S.unit_settings.system = 'METRIC'
 S.unit_settings.length_unit = 'CENTIMETERS'
 S.render.engine = 'CYCLES'
 cy = S.cycles
-prefs = C.preferences.addons['cycles'].preferences
-try:
-    prefs.compute_device_type = 'METAL'
-    prefs.refresh_devices()
-    for dev in prefs.devices:
-        dev.use = dev.type == 'METAL'
-    cy.device = 'GPU'
-except:
-    cy.device = 'CPU'
-if option('CPU', 0):
-    cy.device = 'CPU'
+runpy.run_path(str(HERE / 'render.py'))['select_device'](S)
 print('Device', cy.device, flush=True)
-cy.samples = samples
 cy.preview_samples = 32
 cy.use_denoising = True
 cy.use_preview_denoising = True
@@ -74,19 +78,7 @@ cy.blur_glossy = 0.45
 cy.sample_clamp_indirect = 10
 cy.use_light_tree = True
 cy.use_adaptive_sampling = True
-cy.adaptive_threshold = option('THRESH', 0.024 if H > 1600 else 0.065)
-cy.adaptive_min_samples = min(16, samples // 2)
 cy.filter_width = 1.35
-rr = S.render
-rr.resolution_y = H
-rr.resolution_x = round(0.8 * H)
-rr.resolution_percentage = 100
-rr.image_settings.file_format = 'PNG'
-rr.image_settings.color_mode = 'RGB'
-rr.image_settings.color_depth = '16' if H > 1600 else '8'
-S.view_settings.view_transform = 'AgX'
-S.view_settings.look = 'AgX - Medium High Contrast'
-S.view_settings.exposure = option('EV', 0.038)
 
 
 def collection(name):
@@ -178,6 +170,8 @@ def illum(typ, name, pos, targ, pow, c, size=0.0, height=0.0):
     return a
 
 
+# The courtyard branches are placed in this original 66.1 mm projection.
+# compose.photography() sets the final camera after all geometry is present.
 collection('01   |   Portrait  ·  ' + str(option('LENS', 58.0)) + ' mm')
 camera = obj(
     'After rain',
@@ -192,8 +186,6 @@ lens.sensor_fit = 'VERTICAL'
 lens.sensor_height = 36
 lens.clip_start = 0.015
 lens.dof.use_dof = True
-lens.dof.focus_distance = option('FOCUS', 0.653)
-lens.dof.aperture_fstop = option('STOP', 8.9)
 lens.dof.aperture_blades = 9
 lens.dof.aperture_rotation = 0.11
 lens.passepartout_alpha = 1.0

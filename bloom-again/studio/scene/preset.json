@@ -1,0 +1,80 @@
+{
+  "courtyard projection": {
+    "CX": 33.2,
+    "CY": -53.35,
+    "CZ": 27.89,
+    "TX": 0.991,
+    "TZ": 13.25,
+    "LENS": 66.1
+  },
+  "sun and canopy": {
+    "ALT": 28.6,
+    "DIR": -134.0,
+    "SUN": 13.37,
+    "SIZE": 1.5,
+    "TREE": 0,
+    "SHADE": 35.6,
+    "PEN": 315.0,
+    "GAP": 4.93,
+    "GX0": 4.47,
+    "GZ0": 17.36,
+    "GW": 1.084,
+    "GH": 1.643,
+    "SKEW": 0.142,
+    "GPEN": 362.0,
+    "GBASE": 12.3
+  },
+  "glass and water": {
+    "FLUTES": 9,
+    "FLUTE": 0.446,
+    "CREST": 8.4,
+    "BELLY": 0.38,
+    "TAPER": 2.41,
+    "ROT": -0.21,
+    "WL": 6.12,
+    "AGE": 0.862,
+    "HANDMADE": 1.11
+  },
+  "daylight and reflections": {
+    "SKY": 2.5,
+    "RIM": 0.561,
+    "PETAL": 0.133,
+    "HORIZON": 1.62,
+    "BLUE": 0.85,
+    "GAIN": 0.708
+  },
+  "wall and sill": {
+    "MAP": 0.64,
+    "PATCH": 0.615,
+    "DETAIL": 1.38
+  },
+  "rain and petals": {
+    "SHORT": 1.81,
+    "STREAM": 1.23,
+    "PIN": 0.142,
+    "DROPS": 3120,
+    "TORN": 0.661
+  },
+  "casement": {
+    "AJAR": 22.5,
+    "WARP": 0.143,
+    "WEDGE": 2.43,
+    "GRIME": 1.01
+  },
+  "reflected room": {
+    "LAMPZ": -24.7,
+    "LAMPX": 264.0,
+    "LAMPY": 21.32,
+    "LAMP": 5.45,
+    "INSIDE": 1.48
+  },
+  "roof and yard": {
+    "BHEIGHT": 29.0,
+    "CHIMX": -1314.0,
+    "BMOVE": 35.0,
+    "YARD": 0.851,
+    "NEIGHBOUR": 0.42,
+    "CANOPY": 0.85,
+    "DIST": 810.0
+  }
+}
