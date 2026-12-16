@@ -1,4 +1,4 @@
-"""Node graph helpers shared by the set, the flowers and the cel rendering."""
+"""Node graph helpers shared by the set, the flowers and the watercolor rendering."""
 
 
 def link(s, t):

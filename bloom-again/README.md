@@ -1,6 +1,6 @@
 # 第二次开花 · Bloom, Again
 
-[写实全幅](Bloom%20Again.png) · [水彩全幅](Bloom%20Again%20-%20Anime.png) · [打开 Blender 工程](Bloom%20Again.blend)
+[写实全幅](Bloom%20Again.png) · [水彩全幅](Bloom%20Again%20-%20Watercolor.png) · [打开 Blender 工程](Bloom%20Again.blend)
 
 雨把一朵花压低了。我把它留在水里，又等来一朵。
 
@@ -12,13 +12,15 @@
 
 ### 水彩版
 
-[![第二次开花 · 水彩](Watercolor.jpg)](Bloom%20Again%20-%20Anime.png)
+[![第二次开花 · 水彩](Watercolor.jpg)](Bloom%20Again%20-%20Watercolor.png)
 
 低下的花头还挂着一滴雨，刚展开的花瓣先碰到了光。
 
-窗边的逆光参考了 Steve Hanks 的[《Sunrise Springs》](https://stevehanks.info/products/steve-hanks-sunrise-springs)。[水彩脚本](studio/anime.py)用同一台相机重新渲染，光圈收至 f/14.7。花瓣从赭红过渡到蜜黄色，笔触顺着褶脊散开。雨窗、玻璃和墙上两朵花的影子仍由 Cycles 计算。
+窗边的逆光最初参考了 Steve Hanks 的[《Sunrise Springs》](https://stevehanks.info/products/steve-hanks-sunrise-springs)。这一版又对照了[《Windowsill》](https://gallerix.org/storeroom/1910072626/N/846790786/) 的窗棂与叶片、[《Quiet Repose》](https://gallerix.org/storeroom/1910072626/N/1764683566/) 的暖灰墙面，以及[《Sunshine After the Rain》](https://gallerix.org/storeroom/1910072626/N/1187239261/) 里被木板接缝截断的倒影。
 
-合成时，大笔湿画和细笔刻画共用一层纸纹。颜色在湿边积聚，杯口和水线上保留几处纸白。木纹里断续的亮色来自朝窗一侧的反光。
+[水彩脚本](studio/watercolor.py)沿用主机位，光圈收至 f/25。先在每片花瓣自己的 UV 坐标上铺赭红和杏黄，再沿褶皱加上两头收尖的细笔。朝光的叶缘留亮，叶脉在暗处渐隐。木板靠窗的一侧顺着木纹挑出几道天光。
+
+Cycles 在渲染时把花叶、杯与水、墙与木板的覆盖率分别写进 `Watercolor masks` 通道的红、绿、蓝分量。合成时，杯沿和花茎沿用原始轮廓，深色在轮廓内侧积聚。墙和木板上明度接近的色块可以彼此渗开。纸纹只影响颜料深浅，画面坐标保持固定。
 
 ### 后台渲染
 
@@ -29,10 +31,10 @@ studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/rende
 studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" -- --watercolor
 ```
 
-旧命令中的 `--anime` 也会渲染水彩版。快速试渲可在命令末尾加 `--proof --output "$TMPDIR/Proof.png"`。如需在 Blender 里检查水彩版的材质节点，可以运行下面的命令。要保存修改，请另存副本。
+快速试渲可在命令末尾加 `--proof --output "$TMPDIR/Proof.png"`。如需在 Blender 里检查水彩版的材质节点，可以运行下面的命令。要保存修改，请另存副本。
 
 ```zsh
-/Applications/Blender.app/Contents/MacOS/Blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/anime.py"
+/Applications/Blender.app/Contents/MacOS/Blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/watercolor.py"
 ```
 
 ## 05c 组里有什么
@@ -89,4 +91,4 @@ studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/retra
 
 墙和木板使用 Poly Haven 的 CC0 扫描素材，包括[风化灰泥](https://polyhaven.com/a/blue_plaster_weathered)、[剥落漆面](https://polyhaven.com/a/peeling_painted_wall)、[旧木板](https://polyhaven.com/a/worn_planks)和[蓝漆木板](https://polyhaven.com/a/blue_painted_planks)。窗框参考 [Crittall W20 钢窗节点图](https://planning.welhat.gov.uk/Document/Download?fileName=Crittall+W20-Windows-Drawing-09.24.pdf&imageId=573430&isPlan=True&module=PLA&planId=563430&recordNumber=107688)。
 
-`bloom-again/v1.3.1` 保留清理前的完整项目。`bloom-again/v1.3.2` 保留赛璐璐版。为兼容原有作品链接，水彩版仍沿用 `Bloom Again - Anime.png` 文件名。用 `git tag --list 'bloom-again/*'` 查看历史版本。
+`bloom-again/v1.3.1` 保留清理前的完整项目。`bloom-again/v1.3.2` 保留赛璐璐版。`bloom-again/v1.3.3` 保留第一版水彩。用 `git tag --list 'bloom-again/*'` 查看历史版本。

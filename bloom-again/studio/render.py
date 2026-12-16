@@ -10,7 +10,6 @@ import bpy
 parser = argparse.ArgumentParser()
 parser.add_argument(
     '--watercolor',
-    '--anime',
     action='store_true',
     help='Apply the watercolor materials and compositor in memory',
 )
@@ -34,7 +33,7 @@ if 'METAL' in {item[0] for item in prefs.get_device_types(bpy.context)}:
         scene.cycles.device = 'GPU'
 
 if args.watercolor:
-    runpy.run_path(str(Path(__file__).with_name('anime.py')))['apply'](proof=args.proof)
+    runpy.run_path(str(Path(__file__).with_name('watercolor.py')))['apply'](proof=args.proof)
 
 if args.proof:
     render.resolution_percentage = 32
