@@ -1,6 +1,6 @@
 # 第二次开花 · Bloom, Again
 
-[写实全幅](Bloom%20Again.png) · [动画风格全幅](Bloom%20Again%20-%20Anime.png) · [打开 Blender 工程](Bloom%20Again.blend)
+[写实全幅](Bloom%20Again.png) · [水彩全幅](Bloom%20Again%20-%20Anime.png) · [打开 Blender 工程](Bloom%20Again.blend)
 
 雨把一朵花压低了。我把它留在水里，又等来一朵。
 
@@ -10,16 +10,26 @@
 
 写实版用 Cycles、AgX Medium High Contrast、f/4.35 和 1.5° 的太阳。墙上的花影由两朵花遮住阳光形成。玻璃杯与水面的折光单独预计算，再与墙面和木板的颜色叠加。
 
-[动画版](studio/anime.py)沿雕刻后的花瓣边缘生成有粗细变化的曲线，用生长方向和表面法线分出朱红、橙黄和亮金。云画在对楼后方，雨痕仍会扭曲远景。杯口的亮线随杯壁弯曲。花瓣下的雨滴和杯口各点了一道星芒。光圈收至 f/30，保留屋顶和窗上的水迹。合成用各向异性 Kuwahara 滤镜整理色块，再加一层很薄的暖光。
+### 水彩版
 
-以下命令在本目录运行，使用 macOS 默认安装位置的 Blender。脚本仅在内存里切换材质和合成节点。两个默认输出名分别是 `Bloom Again - Render.png` 和 `Bloom Again - Anime Render.png`，不会覆盖这里的成片。
+[![第二次开花 · 水彩](Watercolor.jpg)](Bloom%20Again%20-%20Anime.png)
+
+低下的花头还挂着一滴雨，刚展开的花瓣先碰到了光。
+
+窗边的逆光参考了 Steve Hanks 的[《Sunrise Springs》](https://stevehanks.info/products/steve-hanks-sunrise-springs)。[水彩脚本](studio/anime.py)用同一台相机重新渲染，光圈收至 f/14.7。花瓣从赭红过渡到蜜黄色，笔触顺着褶脊散开。雨窗、玻璃和墙上两朵花的影子仍由 Cycles 计算。
+
+合成时，大笔湿画和细笔刻画共用一层纸纹。颜色在湿边积聚，杯口和水线上保留几处纸白。木纹里断续的亮色来自朝窗一侧的反光。
+
+### 后台渲染
+
+以下命令在本目录运行，使用 macOS 默认安装位置的 Blender。脚本仅在内存里切换材质和合成节点。两个默认输出名分别是 `Bloom Again - Render.png` 和 `Bloom Again - Watercolor Render.png`，不会覆盖这里的成片。
 
 ```zsh
 studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" --
-studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" -- --anime
+studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/render.py" -- --watercolor
 ```
 
-快速试渲可在命令末尾加 `--proof --output "$TMPDIR/Proof.png"`。如需在 Blender 里检查动画版的材质节点，可以运行下面的命令。要保存修改，请另存副本。
+旧命令中的 `--anime` 也会渲染水彩版。快速试渲可在命令末尾加 `--proof --output "$TMPDIR/Proof.png"`。如需在 Blender 里检查水彩版的材质节点，可以运行下面的命令。要保存修改，请另存副本。
 
 ```zsh
 /Applications/Blender.app/Contents/MacOS/Blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/anime.py"
@@ -66,7 +76,7 @@ git show "bloom-again/v1.0.0:bloom-again/Bloom Again.blend" | git lfs smudge > "
 studio/blender --disable-autoexec -P "$PWD/studio/scene/carve.py" -- "$seed/Seed.blend"
 ```
 
-移动杯子、窗扇或太阳后需要重算折光。将下面的文件名换成编辑后的工程，运行后会在旁边得到一份带 `- Light` 后缀的副本。原成片使用了 5400 万条局部光路。更改构图后，动画版里手工布置的高光和暖光也可能需要调整。
+移动杯子、窗扇或太阳后需要重算折光。将下面的文件名换成编辑后的工程，运行后会在旁边得到一份带 `- Light` 后缀的副本。原成片使用了 5400 万条局部光路。更改构图后，水彩版中沿杯壁布置的高光也可能需要调整。
 
 ```zsh
 clang++ -std=c++17 -O3 -ffast-math studio/photons.cpp -o studio/trace
@@ -79,4 +89,4 @@ studio/blender --disable-autoexec "$PWD/Bloom Again.blend" -P "$PWD/studio/retra
 
 墙和木板使用 Poly Haven 的 CC0 扫描素材，包括[风化灰泥](https://polyhaven.com/a/blue_plaster_weathered)、[剥落漆面](https://polyhaven.com/a/peeling_painted_wall)、[旧木板](https://polyhaven.com/a/worn_planks)和[蓝漆木板](https://polyhaven.com/a/blue_painted_planks)。窗框参考 [Crittall W20 钢窗节点图](https://planning.welhat.gov.uk/Document/Download?fileName=Crittall+W20-Windows-Drawing-09.24.pdf&imageId=573430&isPlan=True&module=PLA&planId=563430&recordNumber=107688)。
 
-`bloom-again/v1.3.1` 保留清理前的完整项目。用 `git tag --list 'bloom-again/*'` 查看历史版本。
+`bloom-again/v1.3.1` 保留清理前的完整项目。`bloom-again/v1.3.2` 保留赛璐璐版。为兼容原有作品链接，水彩版仍沿用 `Bloom Again - Anime.png` 文件名。用 `git tag --list 'bloom-again/*'` 查看历史版本。
