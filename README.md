@@ -2,7 +2,11 @@
 
 ## [第二次开花 · Bloom, Again](bloom-again/)
 
-雨把一朵花压低了。我把它留在水里，又等来一朵。
+雨停了。我走到窗边，想把那半杯水倒掉。
+
+旧墙上还剩一小片夕阳。第二朵花，我先看见的是它的影子。
+
+我又往杯里添了点水。
 
 [![第二次开花](bloom-again/Preview.jpg)](bloom-again/Bloom%20Again.png)
 

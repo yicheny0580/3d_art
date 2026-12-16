@@ -2,7 +2,11 @@
 
 [写实全幅](Bloom%20Again.png) · [水彩全幅](Bloom%20Again%20-%20Watercolor.png) · [打开 Blender 工程](Bloom%20Again.blend)
 
-雨把一朵花压低了。我把它留在水里，又等来一朵。
+> 雨停了。我走到窗边，想把那半杯水倒掉。
+>
+> 旧墙上还剩一小片夕阳。第二朵花，我先看见的是它的影子。
+>
+> 我又往杯里添了点水。
 
 请先按[下载说明](../README.md#下载工程)用 Git LFS 拉取 Blender 文件。工程只有一个场景和一台相机 `After rain`。两张成片共用 74.76 mm 主机位、72.35 cm 对焦距离与 3584 × 4096 画幅，均为 16 位 sRGB PNG。工程内嵌了 13 张贴图。用 Blender 5.3.1 打开，数字键盘 0 切到主机位，F12 渲染写实版。
 
@@ -14,7 +18,7 @@
 
 [![第二次开花 · 水彩](Watercolor.jpg)](Bloom%20Again%20-%20Watercolor.png)
 
-低下的花头还挂着一滴雨，刚展开的花瓣先碰到了光。
+在最低的那片花瓣上，雨还差一滴才下完。
 
 窗边的逆光最初参考了 Steve Hanks 的[《Sunrise Springs》](https://stevehanks.info/products/steve-hanks-sunrise-springs)。这一版又对照了[《Windowsill》](https://gallerix.org/storeroom/1910072626/N/846790786/) 的窗棂与叶片、[《Quiet Repose》](https://gallerix.org/storeroom/1910072626/N/1764683566/) 的暖灰墙面，以及[《Sunshine After the Rain》](https://gallerix.org/storeroom/1910072626/N/1187239261/) 里被木板接缝截断的倒影。
 
