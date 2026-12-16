@@ -5,7 +5,9 @@ def trace():
     C.view_layer.update();data=[]
     for o in D.objects:
         cast=o.users_collection[0].name.startswith('03')
-        if not cast and not o.name.startswith(('The bend','Foot','Masonry','L section','Thin edge','Rebate','Rubber','Glazing bed','Putty','Green veins','Leaflet','Ray    ','Calyx','Bract')):continue
+        if not cast and not o.name.startswith(('The bend','Foot','Masonry','Casement','Outer lip','Bedding','Stay','Glazing compound','Hinge','Rebate','Rubber','Glazing bed','Putty','Green veins','Leaflet','Ray    ','Calyx','Bract')):continue
+        # Use the continuous steel directly below the corrosion and the water film.
+        if 'paint skin' in o.name or o.name.startswith(('Foot  •  concave','Foot  •  washed','Foot  •  grit','Foot  •  black','Foot  •  small')):continue
         m=o.data
         if o.type!='MESH':continue
         n=len(m.vertices)

@@ -1,5 +1,0 @@
-#!/bin/zsh
-set -eu
-cd "${0:a:h}"
-export RAYS=0 VIG=-.196 EV=-.194 CROP=${CROP:-.0001,.528,.388,.846} FOCUS=${FOCUS:-.727}
-./master "$@"

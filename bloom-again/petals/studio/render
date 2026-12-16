@@ -1,6 +1,0 @@
-#!/bin/zsh
-cd "${0:a:h}"
-./blender -P build.py -- "$@" >"tests/$1.log" 2>&1
-statuscode=$?
-tail -20 "tests/$1.log"
-exit $statuscode
