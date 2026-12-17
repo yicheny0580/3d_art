@@ -10,7 +10,7 @@ from random import Random
 
 from forms import Mesh, S, xyz
 from surfaces import Graph, arrange
-from weather import ASPECT, EYE, PAN, SHIFT, SHUTTER, TRACK, VESSEL_V, VFW
+from weather import EYE, GATE_ASPECT, GATE_SHIFT, PAN, SHUTTER, TRACK, VESSEL_V, VFW
 
 COLD = (0.66, 0.856, 1)
 WARM = (1, 0.572, 0.289)
@@ -105,7 +105,7 @@ def field(g, rng):
             u, v = rng.uniform(-0.01, 1.01), rng.uniform(-0.05, 1.05)
             y = rng.uniform(y0, y1)
             x = (u - 0.5) * y * VFW
-            z = EYE + ((0.5 - v) / ASPECT + SHIFT) * y * VFW
+            z = EYE + ((0.5 - v) / GATE_ASPECT + GATE_SHIFT) * y * VFW
             shear = x - 0.26 * z
             gust = sin(0.87 * shear + 0.093 * y) + 0.48 * sin(0.241 * y + shear * 2.23)
             d = 0.00072 + 0.00267 * rng.random() ** 2.35
@@ -117,7 +117,7 @@ def field(g, rng):
             shine = 0.073 + 1.057 * rng.random() ** 4.32
             shine *= (0.714 + 0.352 * gust) * (0.43 + d * 309)
             # The opening in the cloud is brightest by the moon, fading out to sea.
-            silver = exp(-((u - 0.166) ** 2 + ((v - 0.135) / ASPECT) ** 2) * 18)
+            silver = exp(-((u - 0.166) ** 2 + ((v - 0.135) / GATE_ASPECT) ** 2) * 18)
             # Most drops are unresolved against a dark bank. Only caught
             # facets and the open patch of sky give the long cool glints.
             shine *= 0.252 + 0.442 * silver**2 + 0.144 * max(0, gust)
@@ -136,7 +136,7 @@ def close_glints(g):
         (0.369, 0.82, 1.91, 0.00216, 0.062, 0.118),
         (0.087, 0.324, 1.64, 0.0017, 0.127, 0.087),
     ]:
-        p = ((u - 0.5) * y * VFW, y, EYE + ((0.5 - v) / ASPECT + SHIFT) * y * VFW)
+        p = ((u - 0.5) * y * VFW, y, EYE + ((0.5 - v) / GATE_ASPECT + GATE_SHIFT) * y * VFW)
         near.drop(p, -0.45, -3.17, width, power, fraction=duration)
     near.finish(g, "近雨  /  Transient glints")
 

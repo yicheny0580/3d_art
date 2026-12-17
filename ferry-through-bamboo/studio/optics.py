@@ -59,7 +59,7 @@ def finish():
     aspect = S.render.resolution_x / S.render.resolution_y
     centre = (0.5, 0.5 - S.camera.data.shift_y * aspect, 0)
     field = vec("Image height", "SUBTRACT", uv, centre)
-    metric = vec("36 × 24 mm", "MULTIPLY", field, (1, 1 / aspect, 0))
+    metric = vec("36 mm width", "MULTIPLY", field, (1, 1 / aspect, 0))
     radius = node(
         "ShaderNodeVectorMath",
         "Squared radius",
@@ -136,7 +136,7 @@ def finish():
     softer = node("CompositorNodeBlur", "Pixel neighbourhood", fine, (1.33, 1.33)).outputs[0]
     field = mix("Local correlation", "MIX", 0.325, fine, softer)
     # Scale the effect in smaller contact prints.
-    intensity = min(1, (S.render.resolution_x / 5400) ** 0.52)
+    intensity = min(1, (S.render.resolution_x / 5408) ** 0.52)
     strength = scalar("Print size", "MULTIPLY", sigma, intensity)
     neg = mix("Exposed sensor", "ADD", strength, print0, field)
     neg = mix("Black point", "ADD", 1.0, neg, (0.00063, 0.00069, 0.00086, 1))

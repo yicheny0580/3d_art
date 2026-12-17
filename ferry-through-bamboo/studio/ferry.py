@@ -7,7 +7,7 @@ import math
 import random
 from math import cos, pi, sin
 
-from forms import Mesh, S, V, X, Y, Z, grid, light, linear_motion, obj, xyz
+from forms import Mesh, S, V, X, Y, Z, light, linear_motion, obj, xyz
 from mathutils import Matrix
 from saloon import companion_opening, interior, saloon_deck
 from surfaces import surface
@@ -81,18 +81,29 @@ def camber(x):
     return 0.64 * max(0, (x - 9.8) / 10.45) ** 2 + 0.12 * max(0, (-x - 13) / 7.1) ** 2
 
 
+def waterline(h, w, stem):
+    side = []
+    for x, b in STATIONS:
+        fore = max(0, (x - 7) / 13.25)
+        aft = max(0, (-x - 12) / 8.1)
+        xx = x - fore**3 * stem + aft**3 * max(0, stem - 0.4) * 1.42
+        z = h + camber(x) * max(0, (h + 0.7) / 2.23)
+        side.append(P(xx, -b * w * (1 - 0.082 * fore * (1 - w)), z))
+    return side + [P(q.x, -q.y, q.z) for q in reversed(side)]
+
+
+def wet_stations():
+    """Half-breadths at mean water level, allowing for the rake of the stem."""
+    low, high = waterline(-0.43, 0.979, 1.22), waterline(0, 0.989, 1.08)
+    stations = []
+    for a, b in zip(low[: len(STATIONS)], high):
+        p = a.lerp(b, -a.z / (b.z - a.z))
+        stations.append((p.x, -p.y))
+    return stations
+
+
 def hull(g, parent):
     m, deck = Mesh(), Mesh()
-
-    def waterline(h, w, stem):
-        side = []
-        for x, b in STATIONS:
-            fore = max(0, (x - 7) / 13.25)
-            aft = max(0, (-x - 12) / 8.1)
-            xx = x - fore**3 * stem + aft**3 * max(0, stem - 0.4) * 1.42
-            z = h + camber(x) * max(0, (h + 0.7) / 2.23)
-            side.append(P(xx, -b * w * (1 - 0.082 * fore * (1 - w)), z))
-        return side + [P(q.x, -q.y, q.z) for q in reversed(side)]
 
     levels = [
         (-1.86, 0.12, 3.64),
@@ -919,37 +930,6 @@ def promenade(g, parent):
     b.build("19   通风   /   Awning, louvres & funnel", g, parent, 0.009)
 
 
-def wake(g, parent):
-    # A narrow breaking crest close to the bow and two trailing turbulent bands.
-    rng = random.Random(901)
-    m = Mesh()
-    for side in (-1, 1):
-        for a in [0, 1]:
-            rows = []
-            for i in range(581):
-                d = 62 * i / 580
-                x = (19.228 if a == 0 else -19.8) - d
-                y = (
-                    1.73 + 2.186 * (1 - math.exp(-d / 1.653)) + 0.154 * d
-                    if a == 0
-                    else 0.41 + d * 0.073
-                )
-                y += 0.066 * sin(d * 1.298) + 0.038 * sin(d * 4.254)
-                c = (0.54 if not a else 0.266) * math.exp(-d / 20)
-                w = (0.343 + 0.029 * d) * (
-                    1 + 0.22 * sin(1.262 * d) + 0.163 * sin(5.425 * d + 0.111 * side)
-                )
-                for j in range(19):
-                    t = (j - 9) / 9
-                    z = (c + 0.098) * (1 - t * t) ** 2 * (
-                        0.741 + 0.239 * sin(4.512 * t + 1.72 * d)
-                    ) - 0.021
-                    z += rng.uniform(-0.064, 0.075) * (1 - t * t)
-                    rows.append((x, side * (y + t * w), z))
-            m.add(rows, grid(rows, 581, 19), "Foam")
-    m.build("20   尾波   /   Displaced water", g, parent)
-
-
 def vessel(g):
     root = obj("岛际客渡   ·   40.35 m", None, g)
     root.location = SHIP
@@ -963,7 +943,7 @@ def vessel(g):
     S.frame_set(2)
     root["Design"] = "Original island ferry"
     root["LOA / beam / draught"] = "40.35 / 8.40 / 1.86 m"
-    for part in (hull, passenger_deck, interior, bridge, signal, promenade, wake, seams):
+    for part in (hull, passenger_deck, interior, bridge, signal, promenade, seams):
         part(g, root)
     from patina import weather_ship
 

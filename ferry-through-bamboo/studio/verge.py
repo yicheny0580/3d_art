@@ -2,7 +2,7 @@
 Shoot, branch, branchlet and blade are articulated separately in world space.
 """
 
-from math import cos, pi, sin, tau
+from math import cos, exp, pi, sin, tau
 from random import Random
 
 from forms import Mesh, Z, grid, group, xyz
@@ -122,6 +122,13 @@ def lateral(m, dew, base, heading, L, drop, pitch, hue, r, close):
 def reed(m, dew, root, peak, heading, span, r, close=False, small=False):
     # Drooping apices lean into the channel. Different live stems carry a different weight.
     reach = az(heading) * r.uniform(0.216, 0.834) * span
+    # Shorter growth along a shallow run down the slope. Evaluate at the
+    # crown, leaving the roots and the overhanging sprays on either bank intact.
+    x, y, _ = root + reach * 0.58
+    run = 0.026 * y + 0.136 * sin(y * 0.768)
+    width = 0.339 + 0.021 * y
+    notch = exp(-(((x - run) / width) ** 4))
+    peak = max(root.z + 0.57, peak - notch * max(0, 0.093 * y - 0.89))
     lift = peak - root.z
     tipbias = r.uniform(0.14, 0.372)
     tw = r.uniform(-0.11, 0.12) * span
@@ -165,9 +172,47 @@ def reed(m, dew, root, peak, heading, span, r, close=False, small=False):
     lateral(m, dew, points[-1], heading, span * 0.46, r.uniform(0.606, 1.3), 0.391, s0, r, close)
 
 
+def arching_culms(g):
+    """A few rain-loaded stems bending over the run from both sides."""
+    m, dew = Mesh(), Mesh()
+    rng = Random(11916)
+    for x, y, dx, dy, z, bow in (
+        (-0.58, 18.2, 0.74, 0.45, 5.54, 0.23),
+        (1.92, 24.3, -1.27, 0.68, 4.92, 0.52),
+        (1.64, 22.8, -0.6, 0.34, 5.12, 0.32),
+    ):
+        a = xyz(x, y, ground(x, y) - 0.025)
+        b = xyz(x + 0.13 * dx, y, z - 0.23)
+        c = xyz(x + 0.34 * dx, y + dy, z + bow * 1.8)
+        d = xyz(x + dx, y + dy, z)
+        stem = []
+        for i in range(19):
+            t = i / 18
+            s = 1 - t
+            stem.append(a * s**3 + 3 * b * s * s * t + 3 * c * s * t * t + d * t**3)
+        tapered(m, stem, 0.014, 0.0016, "Culm 3", 8)
+        for i in range(9, 19):
+            phi = (0 if dx > 0 else pi) + (-1) ** i * rng.uniform(0.39, 1.48)
+            lateral(
+                m,
+                dew,
+                stem[i],
+                phi,
+                rng.uniform(0.25, 0.55) * (1.68 - i / 18),
+                rng.uniform(0.74, 1.30),
+                0.591 - (i - 9) * 0.048,
+                rng.choice([0, 1, 3, 4, 5]),
+                rng,
+                True,
+            )
+    m.build("垂枝  /  Overhanging crowns", g)
+    dew.build("积雨  /  Rain on bent stems", g)
+
+
 def lower_slope(g, stats):
     far = group("05   远坡   /   Bent crowns", g)
     bank = group("06   近岸   /   Edge of frame", g)
+    arching_culms(bank)
     # 3–4 m culms rooted low on the reverse slope. Uneven crowns; individual leaves
     # project to just a few pixels even in the large print.
     r = Random(407177)
@@ -355,8 +400,8 @@ def close_reeds(g, stats):
             (0.984, 9.23, 6.39, 0.434, 0.86),
             (0.914, 6.659, 5.924, 0.884, 0.832),
             (0.98, 4.364, 6.015, 2.877, 0.705),
-            (-0.075, 1.622, 6.286, 0.537, 0.594),
-            (0.111, 1.333, 6.114, 1.016, 0.463),
+            (-0.075, 1.622, 6.238, 0.537, 0.594),
+            (0.111, 1.333, 6.051, 1.016, 0.463),
             (0.268, 2.112, 5.997, 2.718, 0.463),
             (0.643, 3.954, 5.824, 0.74, 0.476),
         ]

@@ -6,11 +6,16 @@ from math import cos, pi, sin, tau
 
 from forms import D, Mesh, S, V, grid, light, linear_motion, obj, xyz
 from surfaces import Graph
+from tide import channel
 
 EYE = 6.35
 FOCAL = 96.0
-SHIFT = -0.033
-ASPECT = 1.5
+# Keep the top and sides of the 36 x 24 mm camera gate fixed. The sky and
+# rainfall are laid out over that full gate, including the part below the print.
+GATE_SHIFT = -0.033
+GATE_ASPECT = 3 / 2
+ASPECT = 16 / 9
+SHIFT = GATE_SHIFT + 0.5 / GATE_ASPECT - 0.5 / ASPECT
 VFW = 36 / FOCAL
 SHIP = V((2.52, 122.5, 0))
 HEEL = -0.32
@@ -28,7 +33,7 @@ PAN = ((VESSEL_V.x - TRACK) * FOLLOW.y - VESSEL_V.y * FOLLOW.x) / (FOLLOW.x**2 +
 
 
 def sight(u, v):
-    return xyz((u - 0.5) * VFW, 1, ((0.5 - v) / ASPECT + SHIFT) * VFW).normalized()
+    return xyz((u - 0.5) * VFW, 1, ((0.5 - v) / GATE_ASPECT + GATE_SHIFT) * VFW).normalized()
 
 
 def camera(g):
@@ -313,7 +318,7 @@ def ground(x, y):
     )
 
 
-def shore(g):
+def shore(g, sections):
     m = Mesh()
     verts = []
     for j in range(320):
@@ -322,6 +327,12 @@ def shore(g):
             verts.append((x, y, ground(x, y)))
     m.add(verts, grid(verts, 320, 145), "Riparian")
     m.build("坡岸  /  high bank", g)
-    m = Mesh()
-    m.panel([(-1250, 14, 0), (1250, 14, 0), (1250, 2500, 0), (-1250, 2500, 0)], "Sea")
-    m.build("航道  /  the sound", g)
+    sea = channel(g, SHIP, math.radians(HEADING), SPEED, sections)
+    # The three directional lights stand in for breaks in the cloud over
+    # the bank. Let the water pick up the dome and vessel without the extra discs.
+    receivers = D.collections.new("Cloud breaks  /  shore and vessel")
+    receivers.objects.link(sea)
+    receivers.collection_objects[0].light_linking.link_state = "EXCLUDE"
+    for o in S.objects:
+        if o.type == "LIGHT" and o.data.type == "SUN":
+            o.light_linking.receiver_collection = receivers

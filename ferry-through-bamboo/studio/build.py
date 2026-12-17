@@ -74,7 +74,7 @@ def save_scene(file):
     S["Study"] = (
         "Single-camera Cycles still, frame 2 of 3. The adjacent transforms supply the shutter interval."
     )
-    S["Lens"] = f"36 mm gate · {FOCAL:g} mm · f/{FSTOP:g} · 1/{SHUTTER} s · pan at {FOCUS:g} m"
+    S["Lens"] = f"36 × 20.25 mm · {FOCAL:g} mm · f/{FSTOP:g} · 1/{SHUTTER} s · pan at {FOCUS:g} m"
     S["Figures"] = "Seven photographic reliefs with generated textures for the starboard view."
     S["Vessel"] = (
         "Original coastal ferry study inspired by a May 2008 photograph of the Dongji at Miaozihu"
@@ -108,7 +108,7 @@ def save_scene(file):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--width", type=int, default=5400)
+    p.add_argument("--width", type=int, default=5408)
     p.add_argument("--samples", type=int, default=256)
     p.add_argument("--save")
     p.add_argument("--output")
@@ -120,13 +120,16 @@ def main():
     camera(group("01   /   取景   ·   Lens"))
     plants()
     sky(group("02   /   残云   ·   East"))
-    shore(group("03   /   岸线   ·   Passage"))
+    coast = group("03   /   岸线   ·   Passage")
     ship = None
+    sections = None
     if args.stage != "sky":
-        from ferry import vessel
+        from ferry import vessel, wet_stations
 
         marine()
         ship = vessel(group("04   /   客渡   ·   Passenger ferry"))
+        sections = wet_stations()
+    shore(coast, sections)
     if args.stage == "full":
         from grove import populate
 

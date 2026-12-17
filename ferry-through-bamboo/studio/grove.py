@@ -5,7 +5,7 @@ from collections import Counter
 from math import atanh, cos, pi, sin, sqrt, tanh, tau
 from random import Random
 
-from forms import D, M, Mesh, Z, frame, grid, group, lerp, obj, xyz
+from forms import D, M, Mesh, Z, frame, grid, group, lerp, light, obj, xyz
 from patina import sculpt_node, unwrap_cane
 from weather import EYE, VFW, ground
 
@@ -416,7 +416,7 @@ def cane(i, site, cols, library, stats, quick):
     culm = stem.build(f"毛竹 {i + 1:02d}  |  Ø {d:.1f} cm", poles)
     if i < len(anchors):
         unwrap_cane(culm, root, sx, sy, phase)
-    scars.build(f"箨痕 {i + 1:02d}  /  Sheath relief", poles)
+    sheath = scars.build(f"箨痕 {i + 1:02d}  /  Sheath relief", poles)
     culm["DBH cm"] = d
     culm["Stature m"] = length
     culm["Internodes"] = len(nodelist) - 1
@@ -485,6 +485,34 @@ def cane(i, site, cols, library, stats, quick):
     hanging(leaf, beads, i, node_data)
     leaf.build(f"低枝 {i + 1:02d}", leaves)
     beads.build(f"挂雨 {i + 1:02d}", drops)
+    return culm, sheath
+
+
+def canopy_reflections(g, stems):
+    """Soft patches of sky reflected in wet bamboo on either side of the moon."""
+    # Only the four culms and their raised scars catch these reflections.
+    # Keep diffuse light, the foreground leaves and the light on the sea unchanged.
+    for name, indices, source, target, power, width, height in (
+        ("林隙  /  Inner pair", (3, 4), (-2.784, 5.89, 6.81), (-0.631, 5.36, 6.335), 14.5, 1.31, 1.72),
+        (
+            "林隙  /  Left margin",
+            (0, 17),
+            (-0.249, 6.99, 6.96),
+            (-0.939, 5.29, 6.43),
+            1.48,
+            0.917,
+            1.73,
+        ),
+    ):
+        receivers = D.collections.new(name)
+        for i in indices:
+            for part in stems[i]:
+                if part is not None:
+                    receivers.objects.link(part)
+        patch = light(name, source, power, (0.592, 0.77, 1.0), g, "AREA", width, target, sy=height)
+        patch.data.shape = "ELLIPSE"
+        patch.visible_diffuse = patch.visible_transmission = patch.visible_volume_scatter = False
+        patch.light_linking.receiver_collection = receivers
 
 
 def populate(g, quick=False):
@@ -500,8 +528,8 @@ def populate(g, quick=False):
     stats = Counter()
     sites = stand()
     library = crown_library()
-    for i, site in enumerate(sites):
-        cane(i, site, cols, library, stats, quick)
+    stems = [cane(i, site, cols, library, stats, quick) for i, site in enumerate(sites)]
+    canopy_reflections(group("09   林隙   /   Reflected sky", g), stems)
     from verge import close_reeds, folded_boughs, lower_slope
 
     lower_slope(g, stats)

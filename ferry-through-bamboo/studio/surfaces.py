@@ -399,30 +399,37 @@ def plants():
     g.give(b, "IOR", 1.333)
     g.give(b, "Transmission Weight", 0.98)
     g.finish(b.outputs[0])
-    g = Graph("Sea", (0.03, 0.077, 0.08))
+    g = Graph("Sea", (0.113, 0.075, 0.036))
     p = g.point()
-    swell = g.noise(g.scale(p, (0.4, 1.6, 0.6)), 1, 5, 0.6, 0.33)
-    ripple = g.noise(g.scale(p, (9, 22, 1)), 1, 4)
-    g.finish(
-        g.base(
-            (0.014, 0.043, 0.049),
-            0.273,
-            0,
-            0.193,
-            0.24,
-            g.bump(ripple, 0.34, 0.009, g.bump(swell, 0.5, 0.06)),
-        ).outputs[0],
-        True,
-    )
-    g = Graph("Foam", (0.49, 0.588, 0.609))
-    p = g.point()
-    waves = g.noise(g.scale(p, (2.776, 7.213, 7.4)), 1, 6, 0.68, 0.64)
-    top = g.remap(waves, 0.413, 0.63)
-    surf = g.mix(top, (0.016, 0.05, 0.068), (0.77, 0.834, 0.846))
-    g.finish(
-        g.base(surf, 0.216, 0, 0.189, 0.112, g.bump(waves, 0.66, 0.064)).outputs[0],
-        True,
-    )
+    # Suspended silt changes the water-leaving light. At grazing incidence
+    # the reflected sky and the glints of the lamps keep their own chromaticity.
+    silt = g.noise(g.scale(p, (0.28, 0.117, 0.39)), 1, 4.6, 0.53, 0.39)
+    water = g.mix(g.remap(silt, 0.26, 0.71), (0.089, 0.052, 0.012), (0.279, 0.156, 0.042))
+    chop = g.noise(g.scale(p, (1.96, 5.3, 1.1)), 1, 2.1, 0.48, 0.17)
+    drops = g.n("TexVoronoi", voronoi_dimensions="2D")
+    g.give(drops, "Vector", p)
+    g.give(drops, "Scale", 5.1)
+    d = drops.outputs["Distance"]
+    wave = g.math("SINE", g.math("MULTIPLY", d, 45), 0)
+    rings = g.math("MULTIPLY", wave, g.remap(d, 0.1, 0.48, 1, 0))
+    normal = g.bump(rings, 1, 0.00016, g.bump(chop, 1, 0.0083))
+    roughness = g.remap(chop, 0.28, 0.68, 0.049, 0.094)
+    sea = g.base(water, roughness, norm=normal)
+    g.give(sea, "IOR", 1.334)
+    # Ribbons and flecks of broken foam share the displacement of the wave itself.
+    air = g.op("Attribute", attribute_name="Entrained air", output="Fac")
+    eddies = g.noise(g.scale(p, (1.44, 3.83, 2.71)), 1, 5.2, 0.61, 0.58)
+    bubbles = g.noise(p, 31, 2.5, 0.57, 0.23)
+    streaks = g.math("ADD", g.remap(eddies, 0.25, 0.73, -0.43, 0.43), g.math("MULTIPLY", bubbles, 0.28))
+    gas = g.math("ADD", air, streaks)
+    froth = g.mix(g.remap(gas, 0.53, 0.94), (0.213, 0.154, 0.078), (0.805, 0.746, 0.622))
+    foam = g.base(froth, 0.326, norm=g.bump(bubbles, 1, 0.009, g.bump(eddies, 1, 0.066)))
+    cover = g.math("MULTIPLY", g.remap(air, 0.065, 0.34), g.remap(gas, 0.396, 0.657))
+    g.finish(g.op("MixShader", cover, sea.outputs[0], foam.outputs[0]), True)
+    g = Graph("Aerated spray")
+    spray = g.base((0.647, 0.585, 0.488), 0.151)
+    g.give(spray, "IOR", 1.334)
+    g.finish(spray.outputs[0], True)
 
 
 def washplate(name, zmin, zmax, repeat, offset, power):
