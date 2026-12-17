@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
+if [ ! -x "$BLENDER" ]; then BLENDER=blender; fi
+exec "$BLENDER" --background --factory-startup --disable-autoexec --python-exit-code 1 -P "$PWD/studio/build.py" -- "$@"

@@ -1,5 +1,13 @@
 # 3D Art
 
+This is where I share the 3D art I make with GPT Astra 6.3. I started with no training or experience in art, just a few scenes I could picture in my head. With Astra’s help, I can now show others what I imagined. I think I’ve found a new hobby.
+
+## [林中渡 · Between Islands](ferry-through-bamboo/)
+
+[![林中渡](ferry-through-bamboo/Preview.jpg)](ferry-through-bamboo/Waterline.png)
+
+[16 位原图](ferry-through-bamboo/Waterline.png) · [客舱局部](ferry-through-bamboo/Saloon.png) · [Blender 工程](ferry-through-bamboo/Waterline.blend) · [取景与制作](ferry-through-bamboo/README.md)
+
 ## [第二次开花 · Bloom, Again](bloom-again/)
 
 [![第二次开花](bloom-again/Preview.jpg)](bloom-again/Bloom%20Again.png)
