@@ -10,9 +10,9 @@ This is where I share the 3D art I make with GPT Astra 6.3. I started with no tr
 
 ## [第二次开花 · Bloom, Again](bloom-again/)
 
-[![第二次开花](bloom-again/Preview.jpg)](bloom-again/Bloom%20Again.png)
+[![第二次开花 · Mitsuba 3](bloom-again/Preview.jpg)](bloom-again/Bloom%20Again.png)
 
-[写实全幅](bloom-again/Bloom%20Again.png) · [水彩版](bloom-again/README.md#水彩版) · [Blender 工程](bloom-again/Bloom%20Again.blend) · [制作与渲染](bloom-again/README.md)
+[Mitsuba 3 主图](bloom-again/Bloom%20Again.png) · [Cycles 版](bloom-again/Bloom%20Again%20-%20Cycles.png) · [水彩版](bloom-again/README.md#水彩版) · [Blender 工程](bloom-again/Bloom%20Again.blend) · [制作与渲染](bloom-again/README.md)
 
 每件作品有独立目录，历史版本按作品目录名标记在 Git 中。
 

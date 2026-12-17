@@ -30,23 +30,43 @@ def blender(script, scene=None, *args):
 
 
 def render(args):
-    style = 'Watercolor' if args.watercolor else 'Photo'
+    scene = require_scene(args.scene)
+    style = 'Watercolor' if args.watercolor else 'Cycles' if args.cycles else 'Photo'
     quality = 'Proof' if args.proof else 'Render'
     dest = (args.output or BUILD / f'{style} - {quality}.png').absolute()
     if dest.suffix.lower() != '.png':
         raise ValueError('Choose a .png output file.')
     if dest.is_symlink() or (dest.exists() and not dest.is_file()):
         raise ValueError('Choose a regular .png output path.')
-    masters = (MASTER, args.scene, ROOT / 'Bloom Again.png', ROOT / 'Bloom Again - Watercolor.png')
+    masters = (
+        MASTER,
+        scene,
+        ROOT / 'Bloom Again.png',
+        ROOT / 'Bloom Again - Cycles.png',
+        ROOT / 'Bloom Again - Watercolor.png',
+        ROOT / 'mitsuba' / 'Caustics.png',
+    )
     if dest.exists() and any(image.exists() and dest.samefile(image) for image in masters):
         raise ValueError('Choose a different output. Source scenes and prints are protected.')
     dest.parent.mkdir(parents=True, exist_ok=True)
-    flags = []
-    if args.watercolor:
-        flags.append('--watercolor')
-    if args.proof:
-        flags.append('--proof')
-    blender('render.py', args.scene, *flags, '--output', dest)
+    flags = ['--proof'] if args.proof else []
+    if args.cycles or args.watercolor:
+        if args.watercolor:
+            flags.append('--watercolor')
+        blender('render.py', scene, *flags, '--output', dest)
+        return
+
+    from studio.spectral.run import cache_for_scene
+
+    if not shutil.which('uv'):
+        raise ValueError('Mitsuba 3 needs uv. See README.md for installation and render options.')
+    subprocess.run(
+        ['uv', 'run', STUDIO / 'spectral' / 'run.py', '--scene', scene, *flags], check=True
+    )
+    print_file = cache_for_scene(scene) / ('proof.png' if args.proof else 'negative.png')
+    if not dest.exists() or not dest.samefile(print_file):
+        shutil.copyfile(print_file, dest)
+    print('Saved', dest)
 
 
 def rebuild(output, draft):
@@ -120,11 +140,17 @@ def main():
     build.add_argument(
         '--draft', action='store_true', help='skip edition checks and default to build/Draft.blend'
     )
-    image = commands.add_parser('render', help='render the main camera to build/')
-    image.add_argument('--scene', type=Path, default=MASTER)
-    image.add_argument('--watercolor', action='store_true')
-    image.add_argument('--proof', action='store_true')
-    image.add_argument('--output', type=Path)
+    image = commands.add_parser(
+        'render',
+        help='render the main camera with Mitsuba 3 by default',
+        description='Render the Mitsuba 3 spectral edition by default. Outputs go in build/.',
+    )
+    image.add_argument('--scene', type=Path, default=MASTER, help='choose a different .blend file')
+    edition = image.add_mutually_exclusive_group()
+    edition.add_argument('--cycles', action='store_true', help='render the original Cycles edition')
+    edition.add_argument('--watercolor', action='store_true', help='render the watercolor edition')
+    image.add_argument('--proof', action='store_true', help='render a smaller preview')
+    image.add_argument('--output', type=Path, help='choose a custom PNG output path')
     light = commands.add_parser('light', help='refresh caustics on a copy of an edited scene')
     light.add_argument('scene', type=Path)
     brush = commands.add_parser('replay', help='repeat a sculpt pass in an isolated folder')

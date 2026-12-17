@@ -4,10 +4,11 @@
 
 ## 场景从哪里来
 
-- **渲染**直接打开 [Bloom Again.blend](../Bloom%20Again.blend)。[render.py](render.py) 在当前进程中切换试渲参数，[watercolor.py](watercolor.py) 只在选择水彩时应用。场景里的版本号 `v1.3.2` 和“动画风格”说明记录的是封装时的历史状态。当前水彩效果由外部脚本提供。
+- **Mitsuba 3 主图**　`./bloom render` 通过 [spectral/run.py](spectral/run.py) 从 [Bloom Again.blend](../Bloom%20Again.blend) 导出场景，计算焦散并渲染，最后用 Blender 完成合成。详见[光谱渲染说明](../mitsuba/README.md)。
+- **Cycles 和水彩**　`./bloom render --cycles` 和 `./bloom render --watercolor` 使用 [render.py](render.py)，选水彩时额外应用 [watercolor.py](watercolor.py)。Blender 内的 F12 仍渲染 Cycles 版。场景里的版本号 `v1.3.2` 和“动画风格”说明记录的是封装时的历史状态。
 - **重建**用主文件作素材库，取出十张扫描贴图、杯面使用痕迹和两张折光图。[build.py](scene/build.py) 新建场景，[compose.py](scene/compose.py) 确定构图和最终拍摄参数，[flower.py](flower.py) 添加新花，[pack.py](pack.py) 封装副本。如果主文件只是 Git LFS 指针，先运行 `git lfs pull` 取回它。
 - **参数**按部位收在 [preset.json](scene/preset.json)。重建不再从同名的 shell 变量读取美术参数。`courtyard projection` 中的 66.1 mm 用来定位窗外树枝。主机位的 74.76 mm 在 [photography()](scene/compose.py) 里确定。
-- **检查**用 [verify.py](verify.py) 核对作品基准，包括 [13 张贴图的哈希](maps.json)、镜头、雕刻记录、花瓣和苞片的几何关系、窗扇的 38 个开合位置、两种渲染的采样设置和水彩遮罩。可以用 `./bloom check "Study.blend"` 指定待检查的副本。
+- **检查**用 [verify.py](verify.py) 核对作品基准，包括 [13 张贴图的哈希](maps.json)、镜头、雕刻记录、花瓣和苞片的几何关系、窗扇的 38 个开合位置、Cycles 和水彩版的采样设置与水彩遮罩。可以用 `./bloom check "Study.blend"` 指定待检查的副本。
 
 若有意修改镜头或太阳角度等受检查的参数，用 `./bloom rebuild --draft` 跳过成片基准检查。草稿写入 `build/Draft.blend`，原先通过检查的 `build/Rebuilt.blend` 会保留。试渲草稿用 `./bloom render --proof --scene build/Draft.blend`。
 
@@ -19,7 +20,9 @@
 
 ## 杯子、窗扇或太阳移动后
 
-把调整后的场景另存为 `Study.blend`，然后运行以下命令。
+把调整后的场景另存为 `Study.blend`。主图可直接用 `./bloom render --scene "Study.blend" --proof` 试渲。Mitsuba 3 会按工程路径分别缓存几何体和焦散，修改工程后会重新计算。
+
+要更新 Cycles 和水彩版共用的折光贴图，运行以下命令。
 
 ```sh
 ./bloom light "Study.blend"
