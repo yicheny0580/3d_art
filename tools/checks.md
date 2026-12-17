@@ -1,11 +1,11 @@
 # 交付前检查
 
-从仓库根目录运行。检查脚本只读作品，不保存场景或重渲染。首次运行 `./art-check` 时，uv 准备 Python、NumPy 和 OpenImageIO。检查 .blend 还需 Blender，当前使用 5.3.1。可用环境变量 `BLENDER` 指向可执行文件。
+从仓库根目录运行，示例中的目录和文件名换成当前作品的实际路径。检查脚本只读作品，不保存场景或重渲染。首次运行 `./art-check` 时，uv 准备 Python、NumPy 和 OpenImageIO。检查 .blend 还需 Blender，当前使用 5.3.1。可用环境变量 `BLENDER` 指向可执行文件。
 
 ## 试做
 
 ```sh
-./art-check --new-output "bloom-again/build/Study 01.png"
+./art-check --new-output "当前作品/build/Study 01.png"
 ```
 
 试片准备写入的路径若已有文件、目录或符号链接，命令返回错误。它不创建或预留文件，也不会拦截其他写入。渲染脚本本身仍应避免误写。
@@ -13,9 +13,9 @@
 ## 通用检查
 
 ```sh
-./art-check bloom-again ferry-through-bamboo "承重_百家姓/双焦"
-./art-check --source "bloom-again/Bloom Again.blend" "bloom-again/Bloom Again.png"
-./art-check "承重_百家姓/双焦/Source/stage.npz" "承重_百家姓/双焦/Source/panels.npz"
+./art-check "当前作品"
+./art-check --source "当前作品/scene.blend" "当前作品/final.png"
+./art-check "当前作品/Source/geometry.npz" "当前作品/Source/materials.npz"
 ```
 
 可指定多个文件或目录。目录只检查直接包含的支持格式，不递归遍历试片和缓存。定稿时逐个点名必须交付的文件，这样即使文件缺失也会报错。输出中的 `[ERROR]` 或参数错误使退出码非零，`[WARN]` 供复核。
@@ -30,8 +30,6 @@
 
 ## 作品专项
 
-- **《第二次开花》**　`./bloom-again/bloom check` 核对原版封装贴图、笔触、花瓣厚度和穿插、窗扇开合等。已有候选副本可追加 .blend 路径。它包含特定版次和机位的断言，改构图的实验按需使用。
-- **《林中渡》**　`./ferry-through-bamboo/check` 复核第 2 帧。可追加同版本候选 .blend 路径。核对六张封装底图和源图、165 个座垫顶面、四个坐姿定位点与座垫的关系、七个人物浮雕的父级、左右舷各三处水面高低和快门两端的客舱投影。容差按本镜头设定。抽样不能证明整条水线、人体姿态、遮挡或流体正确，仍要看原图和舱内局部。
-- **《少了一束光》双焦版**　按[制作说明](../承重_百家姓/双焦/Source/README.md)准备环境，在其 Source 目录运行 `.venv/bin/python check.py`，检查光学组件、遮光片、焦面过渡和设计光线。
+在当前作品的 README、制作说明或脚本中找检查入口，常见形式有 `./check`、项目命令的 `check` 子命令和 `check.py`。检查候选版本时确认脚本实际读取了候选文件。
 
-使用其他渲染器或有意改变结构时，选取仍然成立的检查。预览和新项目不用满足旧作的固定人数、尺寸或镜头。记录验证过的部分和未验证的限制。
+依赖特定资产、帧、机位或容差的断言放在作品内。改变结构或渲染器时选取仍然成立的检查，记录验证范围和限制。抽样通过后仍需看实际画面。
