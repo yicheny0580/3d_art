@@ -1,0 +1,12 @@
+#!/bin/sh
+# Check the Waterline edition in a separate Blender process.
+set -eu
+root=$(cd "$(dirname "$0")" && pwd)
+blender=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
+if [ ! -x "$blender" ]; then blender=blender; fi
+scene=${1:-"$root/Waterline.blend"}
+if [ "$#" -gt 1 ] || [ ! -f "$scene" ]; then
+    echo "Usage: $0 [Waterline.blend]" >&2
+    exit 2
+fi
+exec "$blender" -b --factory-startup --disable-autoexec --python-exit-code 1 "$scene" -P "$root/studio/check.py"

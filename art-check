@@ -1,0 +1,186 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12,<3.13"
+# dependencies = ["numpy==2.5.5", "openimageio==3.2.3.0"]
+# ///
+"""Read-only checks for explicit files or the top-level art files of a work."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import OpenImageIO as oiio
+
+ROOT = Path(__file__).resolve().parent
+FORMATS = {".blend", ".exr", ".jpg", ".jpeg", ".png", ".npz"}
+MAC = Path("/Applications/Blender.app/Contents/MacOS/Blender")
+
+
+def require_file(path):
+    if not path.is_file() or not path.stat().st_size:
+        raise ValueError(f"missing or empty file: {path}")
+    with path.open("rb") as stream:
+        if stream.read(42).startswith(b"version https://git-lfs.github.com/spec/"):
+            raise ValueError(f"{path} is a Git LFS pointer; run git lfs pull")
+
+
+def check_blend(path):
+    blender = os.getenv("BLENDER") or (MAC if MAC.is_file() else shutil.which("blender"))
+    if not blender:
+        raise ValueError("Blender not found. Set BLENDER to its executable.")
+    cmd = [
+        blender,
+        "-b",
+        "--factory-startup",
+        "--disable-autoexec",
+        "--python-exit-code",
+        "1",
+        path.resolve(),
+        "-P",
+        ROOT / "tools" / "check_blend.py",
+    ]
+    result = subprocess.run(
+        cmd, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    )
+    if result.returncode or "[SCENE]" not in result.stdout:
+        raise ValueError(result.stdout.strip() or f"Blender exited {result.returncode}")
+    for line in result.stdout.splitlines():
+        if line.startswith(("[WARN]", "[SCENE]")):
+            print(line)
+
+
+def check_image(path):
+    image = oiio.ImageInput.open(str(path))
+    if not image:
+        raise ValueError(oiio.geterror() or "cannot open image")
+    try:
+        spec = image.spec()
+        if spec.deep or spec.depth != 1:
+            raise ValueError("expected a flat 2D image")
+        # Auxiliary EXR channels (e.g. a background depth of +inf) are not colors.
+        colors = [i for i, key in enumerate(spec.channelnames) if key in ("R", "G", "B", "Y", "A")]
+        if not colors:
+            colors = list(range(min(3, spec.nchannels)))
+            print(f"[WARN] {path}: checking first channels {spec.channelnames[:3]}")
+        end = spec.y + spec.height
+        step = spec.tile_height or 128
+        varying = False
+        first = None
+        for y in range(spec.y, end, step):
+            stop = min(y + step, end)
+            if spec.tile_width:
+                pixels = image.read_tiles(
+                    spec.x, spec.x + spec.width, y, stop, spec.z, spec.z + 1, 0, spec.nchannels
+                )
+            else:
+                pixels = image.read_scanlines(y, stop, spec.z, 0, spec.nchannels)
+            if pixels is None or pixels.size != (stop - y) * spec.width * spec.nchannels:
+                raise ValueError(image.geterror() or f"incomplete pixels at row {y}")
+            color = pixels.reshape(-1, spec.nchannels)[:, colors]
+            if not np.isfinite(color).all():
+                raise ValueError(f"non-finite color/alpha in rows {y}..{stop - 1}")
+            if first is None:
+                first = color[0].copy()
+            if not varying:
+                varying = bool((color != first).any())
+        if image.has_error:
+            raise ValueError(image.geterror())
+        if not varying:
+            print(f"[WARN] {path}: single uniform color")
+        print(f"[IMAGE] {spec.width}x{spec.height} {spec.format} {','.join(spec.channelnames)}")
+    finally:
+        image.close()
+
+
+def check_arrays(path):
+    if not zipfile.is_zipfile(path):
+        raise ValueError("invalid NPZ archive")
+    with np.load(path, allow_pickle=False) as data:
+        if not data.files:
+            raise ValueError("empty archive")
+        for key in data.files:
+            a = data[key]
+            if np.issubdtype(a.dtype, np.number) and not np.isfinite(a).all():
+                raise ValueError(f"non-finite data in {key}")
+        print(f"[NPZ] {len(data.files)} arrays")
+
+
+def check(path, sources):
+    require_file(path)
+    for source in sources:
+        if source.stat().st_mtime_ns > path.stat().st_mtime_ns:
+            print(f"[WARN] {path}: older than {source}. Verify dependencies before reuse.")
+    suffix = path.suffix.lower()
+    if suffix == ".blend":
+        check_blend(path)
+    elif suffix == ".npz":
+        check_arrays(path)
+    elif suffix in FORMATS:
+        check_image(path)
+    else:
+        raise ValueError(f"unsupported file type {suffix}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "paths", type=Path, nargs="*", help="file or work directory (non-recursive)"
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        action="append",
+        default=[],
+        help="required input, warn on older output timestamps (repeatable)",
+    )
+    parser.add_argument(
+        "--new-output",
+        type=Path,
+        action="append",
+        default=[],
+        help="preflight a new trial path without creating it (repeatable)",
+    )
+    args = parser.parse_args()
+    if not args.paths and not args.new_output:
+        parser.error("provide an existing input or a --new-output path")
+    for target in args.new_output:
+        if target.is_symlink() or target.exists():
+            parser.error(f"trial output already exists: {target}")
+        print(f"[FREE] {target}")
+    failures = 0
+    checked = 0
+    for source in args.source:
+        try:
+            require_file(source)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+    for root in args.paths:
+        files = [root]
+        if root.is_dir():
+            files = sorted(
+                p
+                for p in root.iterdir()
+                if p.suffix.lower() in FORMATS and not p.name.startswith(".")
+            )
+            if not files:
+                print(f"[ERROR] {root}: no supported top-level files", file=sys.stderr)
+                failures += 1
+        for path in files:
+            print(f"Checking {path}", flush=True)
+            checked += 1
+            try:
+                check(path, args.source)
+            except (ValueError, OSError, RuntimeError, EOFError, zipfile.BadZipFile) as exc:
+                print(f"[ERROR] {path}: {exc}", file=sys.stderr)
+                failures += 1
+    print(f"Files checked: {checked}   Errors: {failures}")
+    return int(failures > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

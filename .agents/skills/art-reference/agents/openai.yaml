@@ -1,0 +1,4 @@
+interface:
+  display_name: "实物考证"
+  short_description: "通过现实参照核对个体的组成和形态、摆放依据与群体分布"
+  default_prompt: "用 $art-reference 查找真实参照，核对造型和布景。"

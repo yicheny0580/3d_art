@@ -1,0 +1,4 @@
+interface:
+  display_name: "有机形体雕刻"
+  short_description: "为人物、动物与其他有机形体按镜头分配精度，用多角度灰模核对体块"
+  default_prompt: "用 $art-sculpting 根据形体结构和成片需要决定怎么雕刻。"

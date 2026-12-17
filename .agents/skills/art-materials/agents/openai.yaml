@@ -1,0 +1,4 @@
+interface:
+  display_name: "材质制作"
+  short_description: "按实际效果选择材质来源，先用换光小样检查纹理与表面响应"
+  default_prompt: "用 $art-materials 制作材质并换光验证。"
