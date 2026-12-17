@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>少了一束光 · 同机位对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#12110f;color:#f5dfbe;font:14px/1.5 system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:16px;padding:12px}
+figure{position:relative;margin:0;aspect-ratio:3/4;width:min(990px,calc(100vw - 24px),calc(75vh - 76px));width:min(990px,calc(100vw - 24px),calc(75dvh - 76px));overflow:hidden;background:#191713;cursor:zoom-in}
+figure[data-zoom]{cursor:zoom-out}
+img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;transform-origin:var(--x,50%) var(--y,42%);object-fit:cover}
+img[aria-hidden=true]{opacity:0}
+figure[data-zoom] img{transform:scale(2.65)}
+nav{display:flex;align-items:center;gap:6px}
+button{font:inherit;font-size:13px;color:#d1c0aa;letter-spacing:.06em;background:none;padding:9px 16px;border:1px solid transparent;border-radius:24px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#775a38}
+button[aria-pressed=true]{color:#17130f;background:#e4cfaf}
+button:focus-visible,figure:focus-visible{outline:2px solid #f9deb9}
+@media(max-height:510px) and (orientation:landscape){main{grid-template-columns:auto auto;justify-content:center;align-items:center}figure{width:calc(75dvh - 22px)}nav{flex-direction:column}}
+@media(max-width:350px){button{padding:8px 10px}}
+</style>
+<main>
+<figure tabindex="0" role="button" title="点按局部放大，再点一次还原" aria-label="点按局部放大，再点一次还原" aria-pressed="false">
+<img src="过程/上一版.png" alt="上一版，墙面光斑较宽。" aria-hidden="true">
+<img src="过程/04-双焦.png" alt="双焦。七只手托举城市，前排的梁字上方缺了一束光。" aria-hidden="false">
+<img src="过程/05-移开遮光片.png" alt="移开遮光片，中间的一束光从梁字后面升起。" aria-hidden="true">
+</figure>
+<nav aria-label="选择同机位照片">
+<button type="button" aria-pressed="false">上一版</button>
+<button type="button" aria-pressed="true">双焦</button>
+<button type="button" aria-pressed="false">移开遮光片</button>
+</nav>
+</main>
+<script>
+const figure=document.querySelector('figure'),buttons=Array.from(document.querySelectorAll('button'));
+function choose(n){
+  buttons.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===n));
+    figure.children[i].setAttribute('aria-hidden',String(i!==n));
+  });
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+function zoom(x,y){
+  const active=figure.toggleAttribute('data-zoom');
+  figure.style.setProperty('--x',100*x+'%');
+  figure.style.setProperty('--y',100*y+'%');
+  figure.setAttribute('aria-pressed',String(active));
+}
+figure.addEventListener('click',e=>{
+  const r=figure.getBoundingClientRect();
+  zoom((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+});
+document.addEventListener('keydown',e=>{
+  if(['1','2','3'].includes(e.key))choose(Number(e.key)-1);
+  if(e.key==='Escape'&&figure.hasAttribute('data-zoom'))zoom(.5,.42);
+  if(e.target===figure&&(e.key===' '||e.key==='Enter')){
+    e.preventDefault();if(!e.repeat)zoom(.5,.42);
+  }
+});
+</script>
+</html>

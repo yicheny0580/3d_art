@@ -14,6 +14,12 @@ This is where I share the 3D art I make with GPT Astra 6.3. I started with no tr
 
 [Mitsuba 3 主图](bloom-again/Bloom%20Again.png) · [Cycles 版](bloom-again/Bloom%20Again%20-%20Cycles.png) · [水彩版](bloom-again/README.md#水彩版) · [Blender 工程](bloom-again/Bloom%20Again.blend) · [制作与渲染](bloom-again/README.md)
 
+## [少了一束光 · One Light Missing](承重_百家姓/双焦/)
+
+[![少了一束光 · 七只由光勾勒的手托起城市，前排的「梁」字留在暗处](承重_百家姓/双焦/过程/04-双焦.png)](承重_百家姓/双焦/少了一束光.png)
+
+[16 位原图](承重_百家姓/双焦/少了一束光.png) · [移开遮光片](承重_百家姓/双焦/过程/05-移开遮光片.png) · [Blender 工程](承重_百家姓/双焦/弧面光学装置.blend) · [光路与渲染](承重_百家姓/双焦/Source/README.md)
+
 每件作品有独立目录，历史版本按作品目录名标记在 Git 中。
 
 ## 下载工程
